@@ -21,6 +21,7 @@ Repositorio con las prácticas (APE) y actividades autónomas (AA) de la asignat
 | 2 | 7 | Estimación de resultados mediante el método de Monte Carlo | [unidad-2/ape-7-monte-carlo](unidad-2/ape-7-monte-carlo) |
 | 2 | 8 | Generación de variables aleatorias mediante el método de Transformada Inversa | [unidad-2/ape-8-transformada-inversa](unidad-2/ape-8-transformada-inversa) |
 | 2 | 9 | Generación de variables aleatorias mediante el método de aceptación-rechazo de Von Neumann | [unidad-2/ape-9-aceptacion-rechazo-von-neumann](unidad-2/ape-9-aceptacion-rechazo-von-neumann) |
+| 2 | 10 | Análisis y generación computacional de distribuciones de probabilidad | [unidad-2/ape-10-distribuciones-probabilidad](unidad-2/ape-10-distribuciones-probabilidad) |
 
 ## Actividades autónomas
 
