@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="deck">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APE 10 · Distribuciones de probabilidad · Simulación</title>
+<link rel="stylesheet" href="themes/deck-base.css">
+<link rel="stylesheet" href="themes/bauhaus.css">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<script src="assets/katex/katex.min.js"></script>
+<style>/* component: pipeline-flow */
+  :where(.pipeline-flow) { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 64px; }
+  :where(.pipeline-flow .stage) { --node: var(--a1); position: relative; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 26px 24px 30px;
+    border-top: 14px solid var(--node); background: color-mix(in srgb, var(--node) 10%, transparent); }
+  :where(.pipeline-flow .stage.k2) { --node: var(--a2); } :where(.pipeline-flow .stage.k3) { --node: var(--a3); }
+  :where(.pipeline-flow .stage + .stage)::before { content: ""; position: absolute; left: -48px; top: 50%; transform: translateY(-50%); width: 0; height: 0;
+    border-top: 22px solid transparent; border-bottom: 22px solid transparent; border-left: 30px solid var(--muted); }
+  :where(.pipeline-flow .tag) { font: 700 24px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--node); }
+  :where(.pipeline-flow .lbl) { font: var(--dw) 52px/1.05 var(--display); text-transform: var(--tt); letter-spacing: var(--ls); overflow-wrap: anywhere; }
+  :where(.pipeline-flow .gate .lbl) { font-size: 128px; line-height: .95; color: var(--node); }
+  :where(.pipeline-flow .desc) { font-size: 30px; line-height: 1.25; }
+  :where(.pipeline-flow .code) { font: 600 22px/1.2 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  :where(.pipeline-flow.slim) { gap: 56px; grid-auto-columns: auto; justify-content: space-between; }
+  :where(.pipeline-flow.slim .stage) { flex-direction: row; align-items: center; gap: 18px; padding: 12px 22px; border-top: 0; border-left: 10px solid var(--node); }
+  :where(.pipeline-flow.slim .stage .pin) { --pin: var(--node); flex: none; margin: 0; width: 44px; height: 44px; font-size: 26px; }
+  :where(.pipeline-flow.slim .lbl) { font-size: 38px; text-transform: none; white-space: nowrap; }
+  :where(.pipeline-flow.big .stage) { padding: 44px 40px 48px; gap: 20px; }
+  :where(.pipeline-flow.big .lbl) { font-size: 68px; }
+  :where(.pipeline-flow.big .desc) { font-size: 42px; }
+  :where(.pipeline-flow .stage.pass) { background: var(--node); color: var(--dot-fg, var(--bg)); }
+  :where(.pipeline-flow .stage.pass .tag, .pipeline-flow .stage.pass .lbl) { color: inherit; }
+</style>
+<style>/* component: icon-row */
+  :where(.icon-row) { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 64px; }
+  :where(.icon-row li) { display: flex; flex-direction: column; align-items: center; gap: 36px; font-size: 46px; font-weight: 600; text-align: center; }
+  :where(.icon-row .icon) { box-sizing: content-box; width: 136px; height: 136px; padding: 48px; border-radius: 48px;
+    background: color-mix(in srgb, currentColor 14%, transparent); fill: none; stroke: currentColor; stroke-width: 1.75;
+    stroke-linecap: round; stroke-linejoin: round; color: var(--a1); }
+  :where(.icon-row li:nth-child(3n+2) .icon) { color: var(--a2); }
+  :where(.icon-row li:nth-child(3n) .icon) { color: var(--a3); }
+  :where(.icon-row .desc) { margin: -14px 0 0; max-width: 500px; font-size: 34px; font-weight: 400; line-height: 1.25; color: inherit; opacity: .78; }
+</style>
+<style>/* component: formula-hero */
+  :where(.formula-hero) { display: flex; flex-direction: column; align-items: center; gap: 64px; }
+  :where(.formula-hero .tex) { font-size: 150px; line-height: 1; }
+  :where(.formula-hero .tex .katex-display) { margin: 0; }
+  :where(.formula-hero .parts) { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 56px; }
+  :where(.formula-hero .parts li) { display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 40px; text-align: center; }
+  :where(.formula-hero .parts b) { font: italic 400 96px/1 KaTeX_Math, serif; }
+  :where(.formula-hero .p1) { color: var(--a1); }
+  :where(.formula-hero .p2) { color: var(--a2); }
+  :where(.formula-hero .p3) { color: var(--a3); }
+</style>
+<style>/* component: stat-hero */
+  :where(.stat-hero) { --k: var(--a3); display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: 72px; }
+  :where(.stat-hero .hero-num) { display: flex; flex-direction: column; gap: 8px; }
+  :where(.stat-hero .hero-num .count) { font: var(--dw) 280px/.85 var(--display); letter-spacing: var(--ls); color: var(--k); }
+  :where(.stat-hero .cap) { font-size: 42px; font-weight: 600; }
+  :where(.stat-hero .hero-ring) { margin: 0; width: 280px; text-align: center; }
+  :where(.stat-hero .hero-ring svg) { display: block; width: 280px; height: 280px; }
+  :where(.stat-hero .hero-ring .trk) { fill: none; stroke: color-mix(in srgb, var(--fg) 14%, transparent); stroke-width: 22; }
+  :where(.stat-hero .hero-ring .val) { fill: none; stroke: var(--k); stroke-width: 22; stroke-linecap: round; }
+  :where(.stat-hero .hero-ring text) { font-family: var(--display); font-weight: var(--dw); fill: currentColor; }
+  :where(.stat-hero .hero-ring figcaption) { margin-top: 6px; font-size: 36px; font-weight: 600; white-space: nowrap; }
+  :where(.stat-hero .hero-chips) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+  :where(.stat-hero .hero-chips li) { display: flex; flex-direction: column; gap: 2px; padding: 18px 28px; border-left: 10px solid var(--k); background: color-mix(in srgb, var(--k) 9%, transparent); }
+  :where(.stat-hero .hero-chips .big) { font: var(--dw) 64px/1 var(--display); color: var(--k); }
+  :where(.stat-hero .hero-chips .lbl) { font-size: 32px; font-weight: 600; }
+  :where(.stat-rows) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+  :where(.stat-rows li) { --k: var(--a3); display: grid; grid-template-columns: var(--bigw, 250px) minmax(0, 1fr); align-items: center; column-gap: 28px; padding: 22px 30px 22px 28px;
+    border-left: 12px solid var(--k); background: color-mix(in srgb, var(--k) 9%, transparent); }
+  :where(.stat-rows li.k1) { --k: var(--a1); } :where(.stat-rows li.k2) { --k: var(--a2); }
+  :where(.stat-rows .big) { font: var(--dw) 84px/1 var(--display); letter-spacing: var(--ls); color: var(--k); }
+  :where(.stat-rows .txt) { display: flex; flex-direction: column; gap: 2px; }
+  :where(.stat-rows .lbl) { font-size: 40px; font-weight: 600; line-height: 1.15; }
+  :where(.stat-rows .desc) { font-size: 30px; opacity: .8; }
+</style>
+<style>/* component: sheet-frame */
+  :where(.sheet-frame) { --k: var(--a1); --fig-h: 640px; flex: 0 1 auto; margin: 0; display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 4px solid var(--k); background: var(--bg); box-shadow: 14px 14px 0 color-mix(in srgb, var(--k) 22%, transparent); }
+  :where(.sheet-frame.k2) { --k: var(--a2); } :where(.sheet-frame.k3) { --k: var(--a3); }
+  :where(.sheet-frame .sheet) { flex: 0 1 auto; display: grid; place-items: center; padding: 14px; background: #fff; }
+  :where(.sheet-frame .fit) { position: relative; max-width: 100%; }
+  :where(.sheet-frame .fit img) { display: block; width: auto; height: auto; max-width: 100%; max-height: var(--fig-h); }
+  :where(.sheet-frame .sheet-title) { flex: none; display: flex; align-items: stretch; border-top: 4px solid var(--k); font: 600 24px/1.2 var(--mono); }
+  :where(.sheet-frame .sheet-title > *) { display: flex; align-items: center; gap: 16px; padding: 10px 26px; border-right: 3px solid color-mix(in srgb, var(--k) 45%, transparent); white-space: nowrap; }
+  :where(.sheet-frame .sheet-title > :last-child) { border-right: 0; }
+  :where(.sheet-frame .sheet-title .fig) { background: var(--k); color: var(--dot-fg, var(--bg)); font-weight: 700; letter-spacing: .14em; }
+  :where(.sheet-frame .sheet-title .src) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  :where(.sheet-frame .tabs) { gap: 10px; }
+  :where(.sheet-frame .tab) { padding: 2px 14px; border: 3px solid var(--k); border-radius: 8px; color: var(--k); font-weight: 700; }
+  :where(.sheet-frame .tab.on) { background: var(--k); color: var(--dot-fg, var(--bg)); }
+  :where(.sheet-frame .legend) { flex: 1; gap: 28px; }
+  :where(.sheet-frame .legend span) { display: inline-flex; align-items: center; gap: 10px; }
+  :where(.sheet-frame .legend .pin) { width: 38px; height: 38px; margin: 0; font-size: 22px; --pin: var(--k); }
+</style>
+<style>/* component: figure-full */
+  :where(.figure-full) { justify-content: center; gap: 28px; }
+  :where(.figure-full figure) { margin: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 24px; }
+  :where(.figure-full figure > img, .figure-full figure > svg) { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  :where(.figure-full figcaption) { font-size: 34px; color: var(--muted); }
+</style>
+<style>/* component: demo-script */
+  :where(.demo-link) { --k: var(--a2); align-self: flex-start; display: inline-flex; align-items: center; gap: 22px; padding: 14px 38px 14px 16px; border-radius: 999px;
+    background: var(--k); color: var(--dot-fg, var(--bg)); font: 700 34px/1.2 var(--mono); text-decoration: none; box-shadow: 8px 8px 0 color-mix(in srgb, var(--k) 25%, transparent); }
+  :where(.demo-link .go) { flex: none; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--dot-fg, var(--bg)); }
+  :where(.demo-link .go)::before { content: ""; margin-left: 8px; border-left: 22px solid var(--k); border-top: 14px solid transparent; border-bottom: 14px solid transparent; }
+  :where(.demo-script) { --k: var(--a2); list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
+  :where(.demo-script li) { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; column-gap: 26px; row-gap: 2px; padding: 16px 28px 16px 20px;
+    border-left: 10px solid var(--k); background: color-mix(in srgb, var(--k) 9%, transparent); }
+  :where(.demo-script .pin) { --pin: var(--k); grid-row: 1 / span 2; margin: 0; width: 56px; height: 56px; }
+  :where(.demo-script .step-line) { font: 600 34px/1.25 var(--mono); overflow-wrap: anywhere; }
+  :where(.demo-script .verb) { color: var(--k); font-weight: 700; margin-right: .5ch; }
+  :where(.demo-script .body) { grid-column: 2 / span 2; font: 400 26px/1.3 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  :where(.demo-script .expect) { font: 700 30px/1 var(--mono); padding: 10px 22px; border: 3px solid var(--k); border-radius: 12px; white-space: nowrap; }
+  :where(.demo-script .expect.ok) { background: var(--k); color: var(--dot-fg, var(--bg)); }
+  :where(.demo-script .expect.no) { color: var(--k); }
+  :where(.demo-backup) { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  :where(.demo-backup .backup-tag) { font: 700 24px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  :where(.demo-cmd) { --k: var(--a3); display: flex; flex-direction: column; border: 4px solid var(--k); border-radius: 18px; overflow: hidden;
+    background: color-mix(in srgb, var(--fg) 88%, #000); color: var(--bg); box-shadow: 12px 12px 0 color-mix(in srgb, var(--k) 22%, transparent); }
+  :where(.demo-cmd.k1) { --k: var(--a1); } :where(.demo-cmd.k2) { --k: var(--a2); }
+  :where(.demo-cmd .cmd-bar) { display: flex; align-items: center; gap: 16px; padding: 8px 26px; background: var(--k); color: var(--dot-fg, var(--bg));
+    font: 700 24px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+  :where(.demo-cmd .live)::before { content: ""; display: inline-block; width: 16px; height: 16px; margin-right: 14px; border-radius: 50%; background: currentColor; vertical-align: -1px; }
+  :where(.demo-cmd .cmd-note) { margin-left: auto; opacity: .8; font-weight: 500; letter-spacing: .06em; text-transform: none; }
+  :where(.demo-cmd pre) { margin: 0; padding: 20px 30px; font: 500 28px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+  :where(.demo-cmd pre b) { color: color-mix(in srgb, var(--k) 55%, var(--bg)); font-weight: 600; }
+  :where(.demo-cmd .expect-row) { display: flex; align-items: baseline; gap: 22px; padding: 12px 30px 16px; border-top: 3px dashed color-mix(in srgb, var(--bg) 40%, transparent); font: 500 28px/1.35 var(--mono); }
+  :where(.demo-cmd .expect-row .lbl) { flex: none; font: 700 22px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--k) 55%, var(--bg)); }
+</style>
+<style>/* component: evidence-frame */
+  :where(.browser-frame, .terminal-frame) { --k: var(--a1); margin: 0; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+    border: 4px solid var(--k); border-radius: 20px; overflow: hidden; background: var(--bg); box-shadow: 16px 16px 0 color-mix(in srgb, var(--k) 22%, transparent); }
+  :where(.browser-frame.k2, .terminal-frame.k2) { --k: var(--a2); }
+  :where(.browser-frame.k3, .terminal-frame.k3) { --k: var(--a3); }
+  :where(.browser-frame .bar, .terminal-frame .bar) { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 24px; background: var(--k); color: var(--dot-fg, var(--bg)); }
+  :where(.browser-frame .bar i, .terminal-frame .bar i) { flex: none; width: 18px; height: 18px; border-radius: 50%; background: currentColor; opacity: .55; }
+  :where(.browser-frame .url, .terminal-frame .ttl) { flex: 1; min-width: 0; margin-left: 12px; padding: 7px 24px; border-radius: 999px; background: color-mix(in srgb, currentColor 18%, transparent);
+    font: 500 24px/1.3 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :where(.browser-frame.compact .bar) { padding: 10px 16px; }
+  :where(.browser-frame.compact .bar i) { display: none; }
+  :where(.browser-frame.compact .url) { margin-left: 0; padding: 5px 16px; font-size: 20px; }
+  :where(.browser-frame .shot) { position: relative; flex: none; background: #fff; }
+  :where(.browser-frame .shot img, .browser-frame .shot svg) { display: block; width: 100%; height: auto; }
+  :where(.terminal-frame pre) { margin: 0; padding: 36px 44px; flex: 1; font: 500 34px/1.65 var(--mono); white-space: pre; overflow: hidden;
+    background: color-mix(in srgb, var(--fg) 88%, #000); color: var(--bg); }
+  :where(.terminal-frame pre span) { display: block; }
+  :where(.terminal-frame pre .hl) { margin: 0 -44px; padding: 0 44px; background: color-mix(in srgb, var(--k) 50%, transparent); }
+  :where(.terminal-frame pre .dim) { opacity: .6; }
+  :where(.pin) { --pin: var(--a2); display: inline-grid; place-items: center; width: 48px; height: 48px; margin-left: 20px; border-radius: 50%; vertical-align: middle;
+    background: var(--pin); color: var(--dot-fg, var(--bg)); font: 700 28px/1 var(--mono); }
+  :where(.terminal-frame .pin) { --pin: var(--bg); color: var(--fg); }
+  :where(.pin-legend) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  :where(.pin-legend li) { display: flex; align-items: center; gap: 24px; font-size: 38px; font-weight: 600; }
+  :where(.pin-legend .pin) { flex: none; margin: 0; }
+  :where(.pin.abs) { position: absolute; margin: 0; transform: translate(-50%, -50%); box-shadow: 0 0 0 6px color-mix(in srgb, var(--pin) 28%, transparent); }
+</style>
+<style>/* component: recap */
+  :where(.recap) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 40px; }
+  :where(.recap li) { display: flex; align-items: center; gap: 40px; font-size: 52px; font-weight: 600; }
+  :where(.recap .dot) { flex: none; width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; background: var(--a1);
+    color: var(--dot-fg, var(--bg)); font-family: var(--display); font-weight: var(--dw); font-size: 56px; }
+  :where(.recap li:nth-child(3n+2) .dot) { background: var(--a2); }
+  :where(.recap li:nth-child(3n) .dot) { background: var(--a3); }
+</style>
+<link rel="stylesheet" href="assets/anim/anim.css">
+<!-- creative layer (screen only); delete these two lines to disable it -->
+<link rel="stylesheet" href="assets/creative/creative.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol>
+  <symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+  <symbol id="i-funnel" viewBox="0 0 24 24"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></symbol>
+  <symbol id="i-spline" viewBox="0 0 24 24"><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 17A12 12 0 0 1 17 5"/></symbol>
+</svg>
+<div id="stage">
+
+<!-- 01 · cover -->
+<section class="slide alt cover active" id="portada">
+  <p class="kicker">Simulación · UNL · APE 10</p>
+  <h1 class="title xl" style="max-width: 1180px;">Nueve distribuciones generadas con <span class="a">código propio</span></h1>
+  <p class="lead">Alejandro Padilla · Docente: Ing. José O. Guamán Q.</p>
+  <aside class="notes">Hola, soy Alejandro Padilla. Esta es la práctica 10 de Simulación. Hicimos un programa en Python que genera nueve distribuciones de probabilidad. Una distribución dice qué valores salen y con qué frecuencia. Les voy a mostrar cómo se genera cada una, si los resultados se parecen a la teoría y el programa funcionando.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">01</span><i class="bar"></i></div>
+</section>
+
+<!-- 02 · generador -->
+<section class="slide" id="generador" data-dense>
+  <p class="kicker">Modelo matemático · Generador</p>
+  <h1 class="title sm">Todo parte de un número al azar</h1>
+  <div class="formula-hero fx" style="align-items: flex-start; gap: 16px;">
+    <div class="tex" style="font-size: 80px;" data-tex="X_{n+1} = (a \cdot X_n + c) \bmod m"></div>
+    <p class="lead">a multiplica, c suma, m es el tope (2³²); U = X / m</p>
+  </div>
+  <ol class="pipeline-flow big">
+    <li class="stage k2 fx"><span class="tag">Semilla</span><span class="lbl">12345</span><span class="desc">el mismo arranque</span></li>
+    <li class="stage k3 fx"><span class="tag">Número U</span><span class="lbl">0,5</span><span class="desc">entre 0 y 1</span></li>
+    <li class="stage k1 pass fx"><span class="tag">Valor</span><span class="lbl">4</span><span class="desc">ej. Uniforme 2 a 6</span></li>
+  </ol>
+  <aside class="notes">Todo empieza con un número al azar entre 0 y 1. Lo llamamos U. Lo produce un generador que programamos nosotros, el generador congruencial lineal. Funciona así: toma el número anterior, lo multiplica por a, le suma c y se queda con el resto de dividir entre m. a vale 1 664 525, c vale 1 013 904 223 y m es 2 elevado a 32. Al dividir el resultado entre m, queda un número entre 0 y 1. El primer número es la semilla, 12345. Con la misma semilla siempre salen los mismos números, así el experimento se puede repetir. Después, cada distribución convierte ese U en su propio valor. Por ejemplo, en la Uniforme de 2 a 6, un U de 0,5 se convierte en 4. Esto se repite 10 000 veces para cada distribución.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">02</span><i class="bar"></i></div>
+</section>
+
+<!-- 03 · métodos -->
+<section class="slide" id="metodos" data-dense>
+  <p class="kicker">Modelo matemático · Métodos</p>
+  <h1 class="title sm">Cuatro formas de transformar U</h1>
+  <ul class="icon-row">
+    <li><svg class="icon"><use href="#i-ruler"/></svg>Directo<p class="desc">Estirar U al rango</p><p class="desc"><b>Uniforme</b></p></li>
+    <li><svg class="icon"><use href="#i-undo-2"/></svg>Inversa<p class="desc">Una fórmula convierte U</p><p class="desc"><b>Exponencial · Erlang · Poisson</b></p></li>
+    <li><svg class="icon"><use href="#i-funnel"/></svg>Aceptar o descartar<p class="desc">Probar y quedarse si sirve</p><p class="desc"><b>Triangular · Beta · Gamma · Normal</b></p></li>
+    <li><svg class="icon"><use href="#i-spline"/></svg>Transformar<p class="desc">Deformar otra distribución</p><p class="desc"><b>Johnson SU</b></p></li>
+  </ul>
+  <aside class="notes">Hay cuatro formas de convertir U en un valor. Uno: directo. Se estira U al rango que queremos; así sale la Uniforme. Dos: transformada inversa. Una fórmula convierte U en el valor; así salen la Exponencial, la Erlang y la Poisson. Tres: aceptación-rechazo. Se prueba un valor al azar y nos quedamos con él solo si cae debajo de la curva; si no, se descarta y se prueba otro. Así salen la Triangular, la Beta, la Gamma y la Normal. Cuatro: transformación. La Johnson toma valores de la Normal y los deforma. Ahora vemos las nueve, una por una.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">03</span><i class="bar"></i></div>
+</section>
+
+<!-- 04 · Uniforme -->
+<section class="slide" id="uniforme" data-dense>
+  <p class="kicker">Directo · 1 de 9</p>
+  <h1 class="title sm">Uniforme: estirar U al rango</h1>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 760px; gap: 64px; align-items: center;">
+    <div style="display: flex; flex-direction: column; gap: 24px; min-width: 0;">
+      <div class="formula-hero fx" style="align-items: flex-start;"><div class="tex" style="font-size: 88px;" data-tex="X = 2 + 4 \cdot U"></div></div>
+      <p class="lead" style="color: var(--fg);">Va de 2 a 6: el 4 es el ancho del rango</p>
+      <p class="lead">Ejemplo: U = 0,5 → X = 4</p>
+      <ul class="stat-rows" style="--bigw: 300px;">
+        <li class="k1 fx"><span class="big">3,9951</span><span class="txt"><span class="lbl">Media obtenida</span><span class="desc">esperada: 4</span></span></li>
+      </ul>
+    </div>
+    <figure class="sheet-frame k2 fx" style="--fig-h: 440px;">
+      <div class="sheet"><div class="fit"><img src="figuras/distribucion_uniforme.png" alt="Histograma de la Uniforme de 2 a 6 con su densidad plana y las dos medias"></div></div>
+      <figcaption class="sheet-title"><span class="fig">FIG. 01</span><span class="src">graficas/distribucion_uniforme.png</span></figcaption>
+    </figure>
+  </div>
+  <aside class="notes">La Uniforme es la más fácil. Todos los valores entre 2 y 6 tienen la misma probabilidad. Representa una espera al azar de 2 a 6 milisegundos antes de reintentar un envío. La fórmula es X igual a 2 más 4 por U. El 2 es el mínimo y el 4 es el ancho del rango, de 2 a 6. Por ejemplo, si U es 0,5, X es 4. Esperábamos una media de 4 y obtuvimos 3,9951. El error es de solo 0,123 %. La varianza, que mide qué tan dispersos están los datos, también salió bien: 1,3282 frente a 1,3333. En la gráfica las barras quedan planas entre 2 y 6, como la teoría.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">04</span><i class="bar"></i></div>
+</section>
+
+<!-- 05 · Exponencial -->
+<section class="slide" id="exponencial" data-dense>
+  <p class="kicker">Transformada inversa · 2 de 9</p>
+  <h1 class="title sm">Exponencial: U se vuelve tiempo</h1>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 760px; gap: 64px; align-items: center;">
+    <div style="display: flex; flex-direction: column; gap: 24px; min-width: 0;">
+      <div class="formula-hero fx" style="align-items: flex-start;"><div class="tex" style="font-size: 72px;" data-tex="X = -5 \cdot \ln(1 - U)"></div></div>
+      <p class="lead" style="color: var(--fg);">El 5 es el tiempo promedio entre solicitudes</p>
+      <p class="lead">Ejemplo: U = 0,5 → X = 3,47 s</p>
+      <ul class="stat-rows" style="--bigw: 300px;">
+        <li class="k1 fx"><span class="big">4,9645</span><span class="txt"><span class="lbl">Media obtenida</span><span class="desc">esperada: 5</span></span></li>
+      </ul>
+    </div>
+    <figure class="sheet-frame k2 fx" style="--fig-h: 440px;">
+      <div class="sheet"><div class="fit"><img src="figuras/distribucion_exponencial.png" alt="Histograma de la Exponencial con media 5 y su densidad"></div></div>
+      <figcaption class="sheet-title"><span class="fig">FIG. 02</span><span class="src">graficas/distribucion_exponencial.png</span></figcaption>
+    </figure>
+  </div>
+  <aside class="notes">La Exponencial mide el tiempo entre solicitudes que llegan a un servidor. Llega una cada 5 segundos en promedio. Se genera con la transformada inversa: se despeja la fórmula de la probabilidad acumulada y queda X igual a menos 5 por el logaritmo de 1 menos U. Por ejemplo, con U igual a 0,5 sale 3,47 segundos. Usamos 1 menos U porque U puede ser 0, y el logaritmo de 0 no existe. Esperábamos una media de 5 y obtuvimos 4,9645, un error de 0,709 %. La varianza fue 24,7095 frente a 25. En la gráfica se ven muchos tiempos cortos y pocos muy largos.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">05</span><i class="bar"></i></div>
+</section>
+
+<!-- 06 · Erlang -->
+<section class="slide" id="erlang" data-dense>
+  <p class="kicker">Transformada inversa · 3 de 9</p>
+  <h1 class="title sm">Erlang: sumar tres esperas</h1>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 760px; gap: 64px; align-items: center;">
+    <div style="display: flex; flex-direction: column; gap: 24px; min-width: 0;">
+      <div class="formula-hero fx" style="align-items: flex-start;"><div class="tex" style="font-size: 76px;" data-tex="X = E_1 + E_2 + E_3"></div></div>
+      <p class="lead" style="color: var(--fg);">Cada E es una espera exponencial de 2 ms en promedio</p>
+      <p class="lead">Ejemplo: 1,5 + 2,0 + 2,5 = 6 ms</p>
+      <ul class="stat-rows" style="--bigw: 300px;">
+        <li class="k1 fx"><span class="big">5,9365</span><span class="txt"><span class="lbl">Media obtenida</span><span class="desc">esperada: 6</span></span></li>
+      </ul>
+    </div>
+    <figure class="sheet-frame k2 fx" style="--fig-h: 440px;">
+      <div class="sheet"><div class="fit"><img src="figuras/distribucion_erlang.png" alt="Histograma de la Erlang de 3 etapas y su densidad"></div></div>
+      <figcaption class="sheet-title"><span class="fig">FIG. 03</span><span class="src">graficas/distribucion_erlang.png</span></figcaption>
+    </figure>
+  </div>
+  <aside class="notes">La Erlang es un trabajo de 3 etapas seguidas, cada una de 2 milisegundos en promedio. Se genera sumando tres esperas exponenciales, cada una hecha con la transformada inversa de la diapositiva anterior. Por eso está en ese grupo. El ejemplo es ilustrativo: si las tres esperas fueran 1,5, 2 y 2,5, el total sería 6 milisegundos. Esperábamos una media de 6 y obtuvimos 5,9365. Su error, 1,058 %, es el más alto de las nueve, pero sigue por debajo de 1,1 %. La varianza fue 11,9051 frente a 12. La gráfica sube rápido y luego tiene una cola hacia la derecha.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">06</span><i class="bar"></i></div>
+</section>
+
+<!-- 07 · Poisson -->
+<section class="slide" id="poisson" data-dense>
+  <p class="kicker">Transformada inversa · 4 de 9</p>
+  <h1 class="title sm">Poisson: sumar hasta pasar U</h1>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 760px; gap: 64px; align-items: center;">
+    <div style="display: flex; flex-direction: column; gap: 24px; min-width: 0;">
+      <div class="formula-hero fx" style="align-items: flex-start;"><div class="tex" style="font-size: 64px;" data-tex="P(0) + P(1) + \dots > U"></div></div>
+      <p class="lead" style="color: var(--fg);">Se suman probabilidades; donde pasa U, ese es el valor</p>
+      <p class="lead">Ejemplo: U = 0,3 → 3 solicitudes</p>
+      <ul class="stat-rows" style="--bigw: 300px;">
+        <li class="k1 fx"><span class="big">3,9815</span><span class="txt"><span class="lbl">Media obtenida</span><span class="desc">esperada: 4</span></span></li>
+      </ul>
+    </div>
+    <figure class="sheet-frame k2 fx" style="--fig-h: 440px;">
+      <div class="sheet"><div class="fit"><img src="figuras/distribucion_poisson.png" alt="Frecuencias de la Poisson con media 4 y su función de masa"></div></div>
+      <figcaption class="sheet-title"><span class="fig">FIG. 04</span><span class="src">graficas/distribucion_poisson.png</span></figcaption>
+    </figure>
+  </div>
+  <aside class="notes">La Poisson cuenta cuántas solicitudes llegan a un servidor en un segundo; en promedio llegan 4. Es la única discreta: solo da números enteros, 0, 1, 2, 3. Se genera así: se saca U y se van sumando las probabilidades de 0, de 1, de 2, hasta que la suma pasa U. El número donde se pasa es el valor. Ejemplo ilustrativo: si U es 0,3, la suma llega a 0,238 en el 2 y a 0,433 en el 3, así que el valor es 3. Esperábamos una media de 4 y obtuvimos 3,9815, un error de 0,462 %. La varianza fue 3,9830 frente a 4. En la gráfica las barras siguen los puntos de la teoría.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">07</span><i class="bar"></i></div>
+</section>
+
+<!-- 08 · Triangular -->
+<section class="slide" id="triangular" data-dense>
+  <p class="kicker">Aceptar o descartar · 5 de 9</p>
+  <h1 class="title sm">Triangular: se acepta la mitad</h1>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 760px; gap: 64px; align-items: center;">
+    <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+      <div class="formula-hero fx" style="align-items: flex-start;"><div class="tex" style="font-size: 72px;" data-tex="U \le f(x) / \text{techo}"></div></div>
+      <p class="lead" style="color: var(--fg);">Se prueba x entre 1 y 8 y se acepta si cumple esto; techo = la punta</p>
+      <ul class="stat-rows" style="--bigw: 340px; gap: 16px;">
+        <li class="k1 fx"><span class="big">4,0005</span><span class="txt"><span class="lbl">Media obtenida</span><span class="desc">esperada: 4</span></span></li>
+        <li class="fx"><span class="big">50,24 %</span><span class="txt"><span class="lbl">Aceptados</span><span class="desc">esperado: 50 de cada 100</span></span></li>
+      </ul>
+    </div>
+    <figure class="sheet-frame k2 fx" style="--fig-h: 440px;">
+      <div class="sheet"><div class="fit"><img src="figuras/distribucion_triangular.png" alt="Histograma de la Triangular de 1 a 8 con punta en 3"></div></div>
+      <figcaption class="sheet-title"><span class="fig">FIG. 05</span><span class="src">graficas/distribucion_triangular.png</span></figcaption>
+    </figure>
+  </div>
+  <aside class="notes">La Triangular es un tiempo de respuesta: mínimo 1 segundo, lo más común 3 y máximo 8. Aquí usamos aceptación-rechazo. Se prueba un x al azar entre 1 y 8 y se saca otro U. Se acepta x si U es menor o igual que la altura de la curva en x dividida entre el techo. El techo es la punta del triángulo, su punto más alto. Ejemplo: en x igual a 3, la punta, siempre se acepta; en x igual a 7 la curva mide un quinto del techo, así que se acepta 1 de cada 5 veces. En total se espera aceptar la mitad de los intentos, el 50 % que pide la guía. Obtuvimos 50,24 %: hicieron falta 19 905 intentos para 10 000 valores. Ese 50 % solo vale para la Triangular. La media salió 4,0005 frente a 4, y la varianza 2,1438 frente a 2,1667.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">08</span><i class="bar"></i></div>
+</section>
+
+<!-- 09 · Beta -->
+<section class="slide" id="beta" data-dense>
+  <p class="kicker">Aceptar o descartar · 6 de 9</p>
+  <h1 class="title sm">Beta: se acepta menos de la mitad</h1>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 760px; gap: 64px; align-items: center;">
+    <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+      <div class="formula-hero fx" style="align-items: flex-start;"><div class="tex" style="font-size: 72px;" data-tex="U \le f(x) / \text{techo}"></div></div>
+      <p class="lead" style="color: var(--fg);">Igual que la Triangular; el techo es el pico, en 0,2</p>
+      <ul class="stat-rows" style="--bigw: 340px; gap: 16px;">
+        <li class="k1 fx"><span class="big">0,2845</span><span class="txt"><span class="lbl">Media obtenida</span><span class="desc">esperada: 0,2857</span></span></li>
+        <li class="fx"><span class="big">41,06 %</span><span class="txt"><span class="lbl">Aceptados</span><span class="desc">esperado: 41 de cada 100</span></span></li>
+      </ul>
+    </div>
+    <figure class="sheet-frame k2 fx" style="--fig-h: 440px;">
+      <div class="sheet"><div class="fit"><img src="figuras/distribucion_beta.png" alt="Histograma de la Beta(2, 5) con pico cerca de 0,2"></div></div>
+      <figcaption class="sheet-title"><span class="fig">FIG. 06</span><span class="src">graficas/distribucion_beta.png</span></figcaption>
+    </figure>
+  </div>
+  <aside class="notes">La Beta da valores entre 0 y 1. La usamos para la fracción de CPU que usa un proceso, que casi siempre es baja. Se genera igual que la Triangular: se prueba un x entre 0 y 1 y se acepta si U es menor o igual que la curva dividida entre el techo. Aquí el techo es el pico de la curva, en 0,2, y mide 2,4576. Como ese pico es alto y angosto, muchos intentos caen fuera. Ejemplo: en x igual a 0,5 se acepta 38 de cada 100 veces. Esperábamos aceptar 40,69 % y obtuvimos 41,06 %. Fue la que más descartó: necesitó 24 355 intentos para 10 000 valores. La media salió 0,2845 frente a 0,2857, y la varianza 0,0256 frente a 0,0255.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">09</span><i class="bar"></i></div>
+</section>
+
+<!-- 10 · Gamma -->
+<section class="slide" id="gamma" data-dense>
+  <p class="kicker">Aceptar o descartar · 7 de 9</p>
+  <h1 class="title sm">Gamma: seis de cada diez sirven</h1>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 760px; gap: 64px; align-items: center;">
+    <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+      <div class="formula-hero fx" style="align-items: flex-start;"><div class="tex" style="font-size: 72px;" data-tex="X = 2 \cdot Y"></div></div>
+      <p class="lead" style="color: var(--fg);">Y se prueba con una exponencial y se acepta bajo la curva; el 2 es la escala</p>
+      <ul class="stat-rows" style="--bigw: 340px; gap: 16px;">
+        <li class="k1 fx"><span class="big">4,9808</span><span class="txt"><span class="lbl">Media obtenida</span><span class="desc">esperada: 5</span></span></li>
+        <li class="fx"><span class="big">60,24 %</span><span class="txt"><span class="lbl">Aceptados</span><span class="desc">esperado: 60 de cada 100</span></span></li>
+      </ul>
+    </div>
+    <figure class="sheet-frame k2 fx" style="--fig-h: 440px;">
+      <div class="sheet"><div class="fit"><img src="figuras/distribucion_gamma.png" alt="Histograma de la Gamma con media 5 y cola larga"></div></div>
+      <figcaption class="sheet-title"><span class="fig">FIG. 07</span><span class="src">graficas/distribucion_gamma.png</span></figcaption>
+    </figure>
+  </div>
+  <aside class="notes">La Gamma es la duración de un proceso: 5 segundos en promedio, pero a veces mucho más. Como tiene cola larga, el valor de prueba no sale de una uniforme sino de una exponencial con media 2,5. Ese valor Y se acepta si cae debajo de la curva, y al final se multiplica por 2, que es la escala. El techo aquí es 1,66 veces la curva de prueba, así que se espera aceptar 60,29 % de los intentos. Obtuvimos 60,24 %, con 16 601 intentos. La media salió 4,9808 frente a 5. La varianza tuvo el mayor error de la práctica: 9,5997 frente a 10, un 4 %. No es un error del método: fue esta muestra. Al repetir el experimento 30 veces, ese error baja a 1,7 %.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">10</span><i class="bar"></i></div>
+</section>
+
+<!-- 11 · Normal -->
+<section class="slide" id="normal" data-dense>
+  <p class="kicker">Aceptar o descartar · 8 de 9</p>
+  <h1 class="title sm">Normal: campana con media 50</h1>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 760px; gap: 64px; align-items: center;">
+    <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+      <div class="formula-hero fx" style="align-items: flex-start;"><div class="tex" style="font-size: 72px;" data-tex="X = 50 + 10 \cdot Z"></div></div>
+      <p class="lead" style="color: var(--fg);">Z se acepta bajo la campana; signo al azar</p>
+      <p class="lead">Ejemplo: Z = 1,2 → X = 62 ms</p>
+      <ul class="stat-rows" style="--bigw: 340px; gap: 16px;">
+        <li class="k1 fx"><span class="big">49,8931</span><span class="txt"><span class="lbl">Media obtenida</span><span class="desc">esperada: 50</span></span></li>
+        <li class="fx"><span class="big">76,89 %</span><span class="txt"><span class="lbl">Aceptados</span><span class="desc">esperado: 76 de cada 100</span></span></li>
+      </ul>
+    </div>
+    <figure class="sheet-frame k2 fx" style="--fig-h: 440px;">
+      <div class="sheet"><div class="fit"><img src="figuras/distribucion_normal.png" alt="Histograma de la Normal con media 50 en forma de campana"></div></div>
+      <figcaption class="sheet-title"><span class="fig">FIG. 08</span><span class="src">graficas/distribucion_normal.png</span></figcaption>
+    </figure>
+  </div>
+  <aside class="notes">La Normal es la campana. Representa una latencia de red de 50 milisegundos, con variaciones de 10. Primero se genera Z, una normal con media 0. Se prueba un valor con una exponencial y se acepta si cae debajo de la campana. Luego otro número al azar decide si Z es positivo o negativo. Al final X es 50 más 10 por Z. Ejemplo: si Z es 1,2, X es 62 milisegundos. Se esperaba aceptar 76,02 % de los intentos y obtuvimos 76,89 %, con 13 006 intentos. La media salió 49,8931 frente a 50, y la varianza 100,6189 frente a 100. La gráfica es una campana simétrica alrededor de 50.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">11</span><i class="bar"></i></div>
+</section>
+
+<!-- 12 · Johnson -->
+<section class="slide" id="johnson" data-dense>
+  <p class="kicker">Transformar · 9 de 9</p>
+  <h1 class="title sm">Johnson: la Normal estirada</h1>
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 760px; gap: 64px; align-items: center;">
+    <div style="display: flex; flex-direction: column; gap: 24px; min-width: 0;">
+      <div class="formula-hero fx" style="align-items: flex-start;"><div class="tex" style="font-size: 88px;" data-tex="X = \sinh\left(\tfrac{Z + 1}{2}\right)"></div></div>
+      <p class="lead" style="color: var(--fg);">Usa los mismos Z de la Normal; sinh estira los extremos</p>
+      <p class="lead">Así salen más valores extremos</p>
+      <ul class="stat-rows" style="--bigw: 300px;">
+        <li class="k1 fx"><span class="big">0,5860</span><span class="txt"><span class="lbl">Media obtenida</span><span class="desc">esperada: 0,5905</span></span></li>
+      </ul>
+    </div>
+    <figure class="sheet-frame k2 fx" style="--fig-h: 440px;">
+      <div class="sheet"><div class="fit"><img src="figuras/distribucion_johnson.png" alt="Histograma de la Johnson SU con cola hacia la derecha"></div></div>
+      <figcaption class="sheet-title"><span class="fig">FIG. 09</span><span class="src">graficas/distribucion_johnson.png</span></figcaption>
+    </figure>
+  </div>
+  <aside class="notes">La Johnson SU no tiene un método propio. Toma los mismos valores Z de la Normal y los deforma. La fórmula general es X igual a xi más lambda por seno hiperbólico de Z menos gamma sobre delta. Con nuestros parámetros, gamma −1, delta 2, xi 0 y lambda 1, queda X igual a seno hiperbólico de Z más 1, sobre 2. El seno hiperbólico estira los valores grandes, así salen más valores extremos. Sirve para tiempos de respuesta que a veces se disparan. Como usa los Z de la Normal, acepta lo mismo: 76,89 %. La media salió 0,5860 frente a 0,5905, y la varianza 0,4317 frente a 0,4234. Una limitación: falla si delta es muy pequeño, de 0,0375 o menos.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">12</span><i class="bar"></i></div>
+</section>
+
+<!-- 13 · arquitectura -->
+<section class="slide figure-full" id="arquitectura">
+  <p class="kicker">Código · Modelo-Vista-Controlador</p>
+  <h1 class="title sm">MVC: el modelo no conoce a la vista</h1>
+  <figure>
+    <img src="figuras/arquitectura-codigo.png" alt="Capas Modelo, Vista y Controlador del programa en Python y qué módulo usa a cuál">
+  </figure>
+  <aside class="notes">El código está ordenado en tres partes, Modelo-Vista-Controlador. El modelo hace los cálculos: el generador, los parámetros, las nueve distribuciones, las medias y los histogramas. La vista muestra: imprime las tablas, guarda los archivos CSV y dibuja las 11 gráficas. El controlador es un solo método que hace todo en orden: revisa los parámetros, genera, calcula, guarda y dibuja. El modelo nunca llama a la vista; el controlador le pasa los resultados.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">13</span><i class="bar"></i></div>
+</section>
+
+<!-- 14 · demo -->
+<section class="slide" id="demo" data-dense>
+  <p class="kicker">Demostración · en vivo</p>
+  <h1 class="title sm">Demo: python3 python/main.py</h1>
+  <div class="demo-cmd fx">
+    <div class="cmd-bar"><span class="live">En vivo</span><span class="cmd-note">desde practica10-distribuciones/</span></div>
+<pre><code><b>$</b> python3 python/main.py</code></pre>
+  </div>
+  <ol class="demo-script">
+    <li class="fx"><b class="pin">1</b><span class="step-line"><span class="verb">Ver</span>Medias esperadas y obtenidas</span><span class="expect ok">9 filas</span></li>
+    <li class="fx"><b class="pin">2</b><span class="step-line"><span class="verb">Ver</span>Intentos aceptados</span><span class="expect ok">5 filas</span></li>
+    <li class="fx"><b class="pin">3</b><span class="step-line"><span class="verb">Abrir</span>graficas/</span><span class="expect ok">11 PNG</span></li>
+  </ol>
+  <aside class="notes">Antes de grabar: terminal abierta en la carpeta practica10-distribuciones y Matplotlib instalado. Ahora ejecuto el programa con python3 python/main.py. Primero revisa que los parámetros tengan sentido. Luego imprime la tabla con la media y la varianza esperadas y obtenidas de las nueve distribuciones. Después, la tabla de intentos aceptados de las que usan aceptar o descartar. Al final guarda tres archivos CSV y 11 gráficas. Abro una, por ejemplo la Normal: se ve el histograma, la curva de la teoría, la media esperada en rojo y la obtenida en azul punteado. Si algo falla, muestro las gráficas ya guardadas.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">14</span><i class="bar"></i></div>
+</section>
+
+<!-- 15 · convergencia -->
+<section class="slide" id="convergencia">
+  <p class="kicker">Tamaño de la muestra</p>
+  <h1 class="title sm">100 veces más datos, 10 veces menos error</h1>
+  <div style="display: grid; grid-template-columns: 1040px minmax(0, 1fr); gap: 56px; align-items: center;">
+  <figure class="browser-frame compact fx">
+    <div class="bar"><span class="url">graficas/convergencia_tamano.png</span></div>
+    <div class="shot"><img src="figuras/convergencia_tamano.png" alt="Error promedio de la media y de la varianza según el tamaño de la muestra, de 100 a 10 000"><b class="pin abs" style="left: 4%; top: 39.6%;">1</b><b class="pin abs" style="left: 50.5%; top: 78.2%;">2</b></div>
+  </figure>
+  <div style="display: flex; flex-direction: column; gap: 28px;">
+  <p class="lead">Uniforme · error de la media</p>
+  <ul class="pin-legend">
+    <li class="fx"><b class="pin">1</b>N = 100: 2,213 %</li>
+    <li class="fx"><b class="pin">2</b>N = 10 000: 0,207 %</li>
+  </ul>
+  </div>
+  </div>
+  <aside class="notes">Por último: ¿qué pasa si generamos más datos? Repetimos el experimento 30 veces para cada tamaño, de 100 a 10 000 datos, y promediamos el error. En todas las distribuciones el error baja. Por ejemplo, en la Uniforme el error de la media pasó de 2,213 % con 100 datos a 0,207 % con 10 000. Con 100 veces más datos, el error bajó unas 10 veces. Dato extra, TIP, no está en el informe: el error baja con la raíz cuadrada del número de datos; por eso 100 veces más datos dan 10 veces menos error. Las líneas punteadas de la gráfica son ese error esperado.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">15</span><i class="bar"></i></div>
+</section>
+
+<!-- 16 · recap -->
+<section class="slide" id="cierre">
+  <p class="kicker">Conclusiones</p>
+  <h1 class="title sm">Cada distribución pide su método</h1>
+  <ol class="recap">
+    <li><span class="dot">1</span>Directo e inversa no descartan valores</li>
+    <li><span class="dot">2</span>Aceptar o descartar: se aceptó lo esperado</li>
+    <li><span class="dot">3</span>Las nueve medias, a menos de 1,1 %</li>
+  </ol>
+  <aside class="notes">Para cerrar, tres ideas. Uno: cada distribución necesita su propio método. El directo y la inversa usan todos los números, no descartan ninguno. Dos: aceptar o descartar sirve para cualquier forma de curva, pero desperdicia intentos; y se aceptó casi exactamente lo esperado, con la Triangular en el 50 % de la guía. Tres: las nueve medias quedaron a menos del 1,1 % de la teoría, y con más datos el error baja. Gracias.</aside>
+  <div class="foot"><span>SIMULACIÓN · APE 10</span><span class="page">16</span><i class="bar"></i></div>
+</section>
+
+  <div id="notes"></div>
+</div>
+<script>
+"use strict";
+const PRINT = new URLSearchParams(location.search).has("print");
+const slides = [...document.querySelectorAll(".slide")];
+let current = 0;
+function show(i) {
+  current = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((slide, index) => slide.classList.toggle("active", index === current));
+  const notes = slides[current].querySelector(".notes");
+  document.getElementById("notes").textContent = notes ? notes.textContent : "";
+  history.replaceState(null, "", "#" + (current + 1));
+}
+function resize() {
+  const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+  document.getElementById("stage").style.transform = "translate(-50%, -50%) scale(" + scale + ")";
+}
+document.addEventListener("keydown", (event) => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(event.key)) { event.preventDefault(); show(current + 1); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(event.key)) { event.preventDefault(); show(current - 1); }
+  else if (event.key === "Home") show(0);
+  else if (event.key === "End") show(slides.length - 1);
+  else if (event.key === "f" || event.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if (event.key === "n" || event.key === "N") document.body.classList.toggle("show-notes");
+});
+document.querySelectorAll("[data-tex]").forEach((el) => katex.render(el.dataset.tex, el, {
+  displayMode: true, throwOnError: false, trust: (ctx) => ctx.command === "\\htmlClass",
+}));
+if (PRINT) document.body.classList.add("print");
+else { addEventListener("resize", resize); resize(); show(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1)); }
+</script>
+<script src="assets/anim/anim.js"></script>
+<script src="assets/creative/creative.js"></script>
+</body>
+</html>

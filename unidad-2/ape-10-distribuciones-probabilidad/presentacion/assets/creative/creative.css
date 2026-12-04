@@ -1,0 +1,34 @@
+/* Creative layer for the APE 10 deck (screen only). Remove this file and creative.js to disable it.
+   Everything sits under screen + no-preference motion + body:not(.print): the PDF (?print) and
+   reduced-motion users see the final static state. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* Bauhaus shapes breathe while a slide is on screen. */
+  body:not(.print) .slide.active:not(.alt)::before { animation: cr-drift 9s ease-in-out infinite alternate; }
+  body:not(.print) .slide.cover.active::after { animation: cr-slide-up 1.1s cubic-bezier(.2, .8, .2, 1) both; }
+
+  /* Distribution figures are "drawn" from left to right. */
+  body:not(.print) .slide.active .sheet-frame .fit > img { animation: cr-wipe 1.6s cubic-bezier(.6, 0, .2, 1) both; animation-delay: .35s; }
+  body:not(.print) .slide.active.figure-full figure > img { animation: cr-wipe 1.4s cubic-bezier(.6, 0, .2, 1) both; animation-delay: .3s; }
+
+  /* Constants of each formula pulse in bauhaus red, then return to ink. */
+  body:not(.print) .slide.active .cr-pulse { animation: cr-pulse 1.1s ease both; animation-delay: var(--cr-d, 1s); }
+
+  /* Example line: the input lights up, then the result arrives. */
+  body:not(.print) .slide.active .cr-in { animation: cr-mark 1.4s ease both; animation-delay: 1.5s; border-radius: 6px; }
+  body:not(.print) .slide.active .cr-out { animation: cr-arrive .6s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: 2.3s; display: inline-block; }
+
+  /* Overlays (accept/reject rain, Poisson stack) sit on the figure and fade away. */
+  .cr-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; transition: opacity .7s ease; }
+  .cr-canvas.cr-gone { opacity: 0; }
+
+  .cr-pop { animation: cr-pop .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .cr-cursor { display: inline-block; width: .6em; height: 1.1em; margin-left: 4px; vertical-align: -.2em; background: currentColor; animation: cr-blink 1s steps(1) infinite; }
+}
+@keyframes cr-drift { from { transform: translate(0, 0) rotate(0deg) scale(1); } to { transform: translate(-36px, 28px) rotate(12deg) scale(1.08); } }
+@keyframes cr-slide-up { from { transform: translateY(380px); } to { transform: none; } }
+@keyframes cr-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes cr-pulse { 0%, 100% { color: inherit; } 35%, 65% { color: #E63322; text-shadow: 0 0 18px rgba(245, 196, 0, .9); } }
+@keyframes cr-mark { 0%, 100% { background: transparent; color: inherit; } 30%, 70% { background: #F5C400; color: #1A1A1A; } }
+@keyframes cr-arrive { from { opacity: 0; transform: translateX(-24px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes cr-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes cr-blink { 50% { opacity: 0; } }
