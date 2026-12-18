@@ -1,4 +1,0 @@
-# Librerías necesarias para ejecutar esta APE: pip install -r requirements.txt
-# Agregar cada librería externa que importe el código (p. ej. numpy, scipy, matplotlib),
-# con la versión usada durante el desarrollo.
-pytest==8.3.3

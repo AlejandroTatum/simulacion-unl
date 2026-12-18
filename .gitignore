@@ -24,3 +24,7 @@ venv/
 .vscode/
 .idea/
 ~$*
+
+# Herramientas locales (no forman parte del portafolio)
+AGENTS.md
+_plantilla-ape/
