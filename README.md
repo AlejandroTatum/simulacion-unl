@@ -6,7 +6,22 @@
 | **Docente** | Ing. José Guamán |
 | **Estudiante** | Alejandro Padilla |
 
-Repositorio con las prácticas (APE) y actividades autónomas (AA) de la asignatura, organizadas por unidad.
+Este repositorio es el **e-portafolio** de la asignatura: reúne las prácticas (APE), las actividades autónomas (AA),
+las exposiciones y el proyecto, organizados por unidad. Todas las APE están completas, con su informe en PDF y código
+que se ejecuta y se prueba siguiendo la sección [Cómo ejecutar una APE](#cómo-ejecutar-una-ape).
+
+## Estructura del repositorio
+
+```text
+simulacion/
+├── README.md                      # este índice (e-portafolio)
+├── unidad-1/                      # APE 1–4, AA 1 y exposición de la semana 2
+├── unidad-2/                      # APE 5–10 y exposiciones de la unidad 2
+├── unidad-3/                      # prácticas de la unidad 3
+└── proyecto-linea-produccion/     # proyecto grupal: avance y entrega final
+```
+
+Cada unidad tiene su propio `README.md` con la lista de sus prácticas.
 
 ## Prácticas
 
@@ -23,6 +38,24 @@ Repositorio con las prácticas (APE) y actividades autónomas (AA) de la asignat
 | 2 | 9 | Generación de variables aleatorias mediante el método de aceptación-rechazo de Von Neumann | [unidad-2/ape-9-aceptacion-rechazo-von-neumann](unidad-2/ape-9-aceptacion-rechazo-von-neumann) |
 | 2 | 10 | Análisis y generación computacional de distribuciones de probabilidad | [unidad-2/ape-10-distribuciones-probabilidad](unidad-2/ape-10-distribuciones-probabilidad) |
 
+### Cómo se ejecuta cada APE
+
+| APE | Comando (desde `codigo/`) | Pruebas | Java |
+| --- | --- | --- | --- |
+| 1 | `python -m simulacion_ape` | `pytest` (7) | — |
+| 2 | `python -m simulacion_ape` | `pytest` (13) | — |
+| 3 | `python -m simulacion_ape` | `pytest` (26, tarda ~30 s) | — |
+| 4 | `python -m simulacion_ape` | `pytest` (9) | — |
+| 5 | `python -m simulacion_ape` | `pytest` (9) | `java/Lcg.java` |
+| 6 | `python -m simulacion_ape` | `pytest` (26) | `java/ape6/` |
+| 7 | `python -m simulacion_ape` | `pytest` (18) | `java/ape7/` |
+| 8 | `python -m simulacion_ape` | `pytest` (21) | `java/ape8/` |
+| 9 | `python -m simulacion_ape` | `pytest` (23) | `java/ape9/` |
+| 10 | `python python/main.py` | — | — |
+
+Cada ejecución imprime las tablas en consola y guarda las figuras y los CSV dentro de `codigo/` (`figuras/` y
+`resultados/`; en la APE 10, `graficas/`). El detalle de cada práctica está en su propio `README.md`.
+
 ## Actividades autónomas
 
 | Unidad | AA | Tema | Carpeta |
@@ -38,8 +71,19 @@ Las APE grupales se desarrollan en el repositorio del grupo y se copian aquí co
 | Entrega | Tema | Carpeta |
 | --- | --- | --- |
 | Avance (grupal) | Identificación del cuello de botella en una línea de fabricación de sillas de madera mediante simulación de eventos discretos | [proyecto-linea-produccion/avance](proyecto-linea-produccion/avance) |
+| Final (grupal) | Informe IEEE, diapositivas y declaratoria de uso de IA | [proyecto-linea-produccion/final](proyecto-linea-produccion/final) |
 
-El avance contiene el documento (PDF y editable) en `documento/` y su bibliografía en `referencias.bib`. El código del proyecto se desarrolla en el repositorio del grupo: <https://github.com/AlejandroTatum/simulacion-linea-produccion>.
+El avance contiene el documento (PDF y editable) en `documento/` y su bibliografía en `referencias.bib`. La entrega final tiene el informe en `informe/`, la presentación en `diapositivas/` y la declaratoria en `declaratoria-ia/`. El código del proyecto se desarrolla en el repositorio del grupo: <https://github.com/AlejandroTatum/simulacion-linea-produccion>.
+
+## Exposiciones
+
+| Unidad | Tema | Carpeta |
+| --- | --- | --- |
+| 1 | Tipos de simulación (semana 2) | [unidad-1/exposicion-semana-2-tipos-de-simulacion](unidad-1/exposicion-semana-2-tipos-de-simulacion) |
+| 2 | Métodos para generar variables aleatorias: aceptación-rechazo de Von Neumann | [unidad-2/exposicion-variables-aleatorias-von-neumann](unidad-2/exposicion-variables-aleatorias-von-neumann) |
+| 2 | Proyecto U2: solvencia y ruina en seguros de automóviles | [unidad-2/exposicion-proyecto-u2-solvencia-ruina](unidad-2/exposicion-proyecto-u2-solvencia-ruina) |
+
+Cada exposición se abre con su `index.html` (u otro `.html` indicado en su README) en el navegador y trae también la versión en PDF.
 
 ## Contenido de cada APE
 
@@ -63,13 +107,29 @@ El código de cada APE sigue la arquitectura MVC, con una carpeta por capa:
 
 ## Cómo ejecutar una APE
 
-Requisitos: Python 3.10 o superior.
+Requisitos:
+
+- Python 3.10 o superior.
+- JDK 17 o superior (`javac` y `java` en el `PATH`) para las APE 5 a 9, que comparan la versión en Python con la
+  versión en Java. En las APE 5, 6 y 7 el propio programa Python compila y ejecuta la versión Java;
+  en las APE 8 y 9 la versión Java se corre aparte con los comandos de abajo.
 
 ```bash
 cd unidad-<n>/ape-<m>-<tema>/codigo
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m simulacion_ape         # ejecuta la simulación
+python -m simulacion_ape         # ejecuta la simulación (APE 10: python python/main.py)
 pytest                           # ejecuta las pruebas
 ```
+
+Para correr solo la versión Java de la APE 8 o la 9 (ejemplo con la 8):
+
+```bash
+cd unidad-2/ape-8-transformada-inversa/codigo/java
+javac -d out $(find . -name "*.java")
+java -cp out ape8.Main
+```
+
+En las APE 5, 6 y 7 la versión Java recibe los parámetros (semilla, tamaño de muestra, etc.) desde el programa Python,
+así que basta con `python -m simulacion_ape`.

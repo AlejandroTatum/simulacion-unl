@@ -1,0 +1,49 @@
+<!-- component: formula-why | deck, every theme | needs assets/katex
+     Source: deck "Solvencia y ruina en seguros de automóviles" (Simulación U2, 2026-12-10).
+     Pedidos del usuario: «cada formula con su por que y para que sirve» y «de cada formula desgloces por parametros».
+     One formula, then its parameters, then why / what for:
+       .tex       the formula (data-tex). \htmlClass{p1}{x} colors a symbol with --a1 (p2 -> --a2, p3 -> --a3).
+       .params    a two-column grid, one .param per symbol: .sym (data-tex, colored with .p1/.p2/.p3),
+                  .what (what it is, a few words) and .val (its value in this study). .param.wide spans
+                  both columns (a worked example).
+       .why-pair  .por = why this formula (where it comes from); .para = what it answers. One sentence each.
+     Mark the slide data-dense. Distribution: top.
+     Also: .calc-rows.tests, a hypothesis-test variant of calc-rows (name | question | measured < limit ✓). -->
+<style>
+  :where(.formula-why) { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+  :where(.formula-why .tex) { font-size: 70px; line-height: 1; text-align: center; }
+  :where(.formula-why .tex .katex-display) { margin: 0; }
+  :where(.formula-why .p1) { color: var(--a1); } :where(.formula-why .p2) { color: var(--a2); } :where(.formula-why .p3) { color: var(--a3); }
+  :where(.params) { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 32px; }
+  :where(.param) { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; align-items: center; gap: 16px; margin: 0;
+    padding: 4px 20px; min-height: 64px; border-radius: 14px; background: var(--card, color-mix(in srgb, var(--fg) 5%, transparent)); border: 2px solid var(--line, transparent); }
+  :where(.param.wide) { grid-column: 1 / -1; grid-template-columns: 130px minmax(0, 1fr); min-height: 52px; }
+  :where(.param .sym) { font-size: 38px; text-align: center; white-space: nowrap; }
+  :where(.param .sym .katex-display) { margin: 0; }
+  :where(.param .what) { margin: 0; font-size: 28px; line-height: 1.15; }
+  :where(.param .val) { font: 700 28px/1.2 var(--mono); text-align: right; white-space: nowrap; }
+  :where(.param .lab) { font: 700 22px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); text-align: center; }
+  :where(.why-pair) { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; text-align: left; }
+  :where(.why-pair > div) { --k: var(--muted); padding: 8px 26px 10px; border-left: 10px solid var(--k);
+    background: var(--card, color-mix(in srgb, var(--fg) 5%, transparent)); border-radius: 0 16px 16px 0; }
+  :where(.why-pair > .para) { --k: var(--fg); }
+  :where(.why-pair b) { display: block; margin-bottom: 4px; font: 700 22px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--k); }
+  :where(.why-pair p) { margin: 0; font-size: 28px; line-height: 1.2; }
+  /* calc-rows.tests: one hypothesis test per row (name | question | measured < limit ✓). */
+  .calc-rows.tests li { grid-template-columns: 500px minmax(0, 1fr) 470px; }
+  .calc-rows.tests .f { font-size: 42px; font-weight: 700; }
+  .calc-rows.tests .s { font-size: 36px; }
+  .calc-rows.tests .res { font-size: 44px; color: var(--a1); }
+  .calc-rows .s .katex-display { margin: 0; text-align: left; }
+</style>
+<div class="formula-why">
+  <div class="tex" data-tex="\htmlClass{p1}{L} = \htmlClass{p2}{\lambda}\,\htmlClass{p3}{W}"></div>
+  <dl class="params">
+    <div class="param"><dt class="sym p1" data-tex="L"></dt><dd class="what">clientes en el sistema</dd><dd class="val">12</dd></div>
+    <div class="param wide"><dt class="lab">Ejemplo</dt><dd class="what">Un cálculo con los valores del estudio.</dd></div>
+  </dl>
+  <div class="why-pair">
+    <div class="por"><b>Por qué</b><p>De dónde sale, en una frase.</p></div>
+    <div class="para"><b>Para qué</b><p>Qué responde, en una frase.</p></div>
+  </div>
+</div>

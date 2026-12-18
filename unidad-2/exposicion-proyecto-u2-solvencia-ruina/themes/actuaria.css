@@ -1,0 +1,49 @@
+/* Theme actuaria (EXPERIMENTAL) — the light editorial look of the ACTUARIA LAB guided story
+   (Solvencia-y-Ruina-en-Seguros-de-Automoviles, frontend/src/styles/historia.css).
+   Link after deck-base.css. Colors are the app's categories:
+     --a1 money green  = money that comes in (capital, premiums)
+     --a2 danger red   = claims and ruin
+     --a3 teal         = variable premium
+     --fg ink          = fixed premium
+     --halo yellow     = what to look at (only on the inverse slides). */
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url(../assets/fonts/atkinson-next-400.woff2) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url(../assets/fonts/atkinson-next-500.woff2) format("woff2"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url(../assets/fonts/atkinson-next-700.woff2) format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url(../assets/fonts/atkinson-next-800.woff2) format("woff2"); font-weight: 800; font-display: block; }
+@font-face { font-family: "IBM Plex Mono"; src: url(../assets/fonts/ibm-plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "IBM Plex Mono"; src: url(../assets/fonts/ibm-plex-mono-600.woff2) format("woff2"); font-weight: 600; font-display: block; }
+
+:root {
+  --bg: #f6f3ec; --fg: #1d1f21; --muted: #4f5559;
+  --a1: #1d6b45; --a2: #b3261e; --a3: #0f5f5a;
+  --alt-bg: #1d1f21; --alt-fg: #f6f3ec;
+  --halo: #ffd54a; --line: #d9d2c3; --card: #fffdf8;
+  --display: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --dw: 800; --tt: none; --ls: -0.02em;
+  --motion: fade;
+}
+body { font-family: var(--body); }
+.kicker { color: var(--muted); letter-spacing: .14em; }
+.kicker::before { content: ""; display: inline-block; width: 18px; height: 18px; margin-right: 16px; border-radius: 50%; background: var(--a1); vertical-align: 1px; }
+.alt .kicker { color: var(--halo); }
+.alt .kicker::before { background: var(--halo); }
+.title .a { color: var(--a1); }
+.alt .title .a { color: var(--halo); }
+.foot { border-top: 2px solid var(--line); padding-top: 14px; font: 600 22px/1 var(--mono); color: var(--muted); }
+.alt .foot { border-top-color: color-mix(in srgb, var(--alt-fg) 25%, transparent); color: color-mix(in srgb, var(--alt-fg) 70%, transparent); }
+/* Cards: the app's white cards on paper, hairline border, soft corners. */
+.stat-cards li, .calc-rows li { background: var(--card); border: 2px solid var(--line); border-radius: 18px; }
+.stat-cards li { border-top-width: 12px; }
+.pipeline-flow .stage { background: var(--card); border: 2px solid var(--line); border-top: 14px solid var(--node); border-radius: 0 0 18px 18px; }
+/* Fixed vs variable: the app's pair, variable teal and fixed ink, in every comparison. */
+.chart-line .s1 { --k: var(--a3); }
+.chart-line .s2 { --k: var(--fg); }
+.chart-line .note .ring, .chart-line .note .leader { stroke: var(--a2); }
+.chart-line .note .call .em { fill: var(--a2); }
+.deck-compare .compare-side { --side: var(--a3); background: var(--card); border: 2px solid var(--line); border-top: 12px solid var(--side); border-radius: 0 0 18px 18px; }
+.deck-compare .compare-side + .compare-side { --side: var(--fg); }
+.demo-script li { background: var(--card); }
+.demo-link { box-shadow: none; }
+.demo-link, .demo-script { --k: var(--fg); } /* the demo is neutral: red stays for claims and ruin */
