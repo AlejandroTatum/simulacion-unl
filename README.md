@@ -17,7 +17,6 @@ simulacion/
 ├── README.md                      # este índice (e-portafolio)
 ├── unidad-1/                      # APE 1–4, AA 1 y exposición de la semana 2
 ├── unidad-2/                      # APE 5–10 y exposiciones de la unidad 2
-├── unidad-3/                      # prácticas de la unidad 3
 └── proyecto-linea-produccion/     # proyecto grupal: avance y entrega final
 ```
 
