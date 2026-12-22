@@ -16,7 +16,7 @@ cuándo conviene usarlo. Cierra con una ronda de preguntas interactiva (diaposit
 | `guia-expositores.pdf` | Guía A4 de 10 páginas para los tres expositores: tiempos, frase de apertura literal en tono de conversación, puntos clave, transiciones, cómo llevar la actividad, las fórmulas de respaldo (condiciones, techo, regla, demostración, cuentas del ejemplo, tiros esperados), preguntas difíciles y plan B (fuente: `guia-expositores.html`) |
 | `codigo/beta22.py` | Código del ejemplo Beta(2,2); genera `codigo/resultados.json` y `assets/demo/resultados.js` |
 | `outline.txt` | Esquema aprobado: diapositiva, mensaje, expositor y tiempo |
-| `assets/` | Tipografías, KaTeX y la demo (`assets/demo/`) locales; las miniaturas `index-thumb-NN.png` y `guia-expositores-thumb-NN.png` son vistas previas de cada página |
+| `assets/` | Tipografías, KaTeX y la demo (`assets/demo/`) locales |
 | `components/` | Componentes nuevos de esta presentación (demo, tabla de intentos, actividad de aceptación y preguntas con botón de respuesta) |
 
 ## Reparto
