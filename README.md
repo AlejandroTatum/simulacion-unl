@@ -16,7 +16,7 @@ que se ejecuta y se prueba siguiendo la sección [Cómo ejecutar una APE](#cómo
 simulacion/
 ├── README.md                      # este índice (e-portafolio)
 ├── unidad-1/                      # APE 1–4, AA 1 y exposición de la semana 2
-├── unidad-2/                      # APE 5–10 y exposiciones de la unidad 2
+├── unidad-2/                      # APE 5–10, AA 2 y exposiciones de la unidad 2
 └── proyecto-linea-produccion/     # proyecto grupal: avance y entrega final
 ```
 
@@ -60,6 +60,7 @@ Cada ejecución imprime las tablas en consola y guarda las figuras y los CSV den
 | Unidad | AA | Tema | Carpeta |
 | --- | --- | --- | --- |
 | 1 | 1 | Ensayo IEEE: simulación determinística vs. estocástica, impacto en la interpretación y la incertidumbre (tema 18) | [unidad-1/aa-1-deterministica-vs-estocastica](unidad-1/aa-1-deterministica-vs-estocastica) |
+| 2 | 2 (grupal) | Ensayo IEEE: aplicación de la esperanza matemática y la varianza en sistemas simulados ([video de defensa](https://youtu.be/G_2l9rK2FmI)) | [unidad-2/aa-2-esperanza-varianza](unidad-2/aa-2-esperanza-varianza) |
 
 Cada AA contiene `README.md`, `documento/` (ensayo en PDF), `referencias.bib`, `guia/` y, si el ensayo tiene un ejemplo propio, `codigo/` con los scripts que generan sus tablas y figuras.
 

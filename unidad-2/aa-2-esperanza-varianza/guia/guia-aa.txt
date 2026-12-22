@@ -1,0 +1,43 @@
+EVALUACIÓN ACADÉMICA
+RÚBRICA DEL ENSAYO
+DOCUMENTO + DEFENSA
+
+PUNTAJE TOTAL: 10 PUNTOS
+5.0 DOCUMENTO — Formato IEEE
+5.0 DEFENSA — Video individual
+
+01. DOCUMENTO ESCRITO (5 PUNTOS)
+
+El estudiante deberá elaborar un ensayo académico siguiendo rigurosamente las normas de publicación IEEE. El documento deberá contener como mínimo cinco (5) papers científicos y presentar una estructura académica organizada.
+
+CRITERIO | PUNTAJE
+Formato IEEE y presentación académica | 0,75
+Título y resumen | 0,50
+Introducción: contexto, problema y objetivos | 0,75
+Metodología: procedimiento y enfoque utilizado | 0,75
+Resultados y discusiones: análisis e interpretación | 1,00
+Conclusiones | 0,50
+Bibliografía: mínimo 5 papers y referencias IEEE | 0,75
+TOTAL DOCUMENTO | 5,00
+
+02. DEFENSA INDIVIDUAL (5 PUNTOS)
+
+Cada estudiante deberá realizar un video individual con una duración mínima de cinco (5) minutos, explicando los aspectos más importantes del ensayo y demostrando dominio y comprensión del tema.
+
+CRITERIO | PUNTAJE
+Cumplimiento del tiempo mínimo de 5 minutos | 0,50
+Dominio y comprensión del tema | 1,25
+Explicación de los puntos importantes del ensayo | 1,25
+Claridad, fluidez y organización de la exposición | 1,00
+Calidad de presentación, audio y video | 0,50
+Análisis y argumentación | 0,50
+TOTAL DEFENSA | 5,00
+
+PENALIZACIONES OBLIGATORIAS (acumulativas, descuento directo sobre la nota final)
+01. Incumplimiento del formato IEEE: −2,00 puntos
+02. No mostrar el rostro en el video: −2,00 puntos
+03. Video con duración inferior a 5 minutos: −2,00 puntos
+Hasta −6 puntos.
+
+Nota final = Nota obtenida − Penalizaciones. La calificación mínima será de 0 puntos.
+Es responsabilidad de cada estudiante verificar que el documento cumpla con las normas IEEE y que el video muestre claramente su rostro y tenga una duración mínima de cinco minutos.

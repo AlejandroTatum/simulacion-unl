@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="deck">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The theme owns every color: keep browser dark modes (Chromium auto-dark, Dark Reader) from recoloring the deck. -->
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<title>Esperanza y varianza en sistemas simulados</title>
+<!-- Two links: the shared deck base, then one deck theme:
+     deportivo, metro-deck, pizarra, editorial, terminal, bauhaus, cuaderno, pop, retro,
+     plano-lavanda, plano-durazno, plano-menta. Each theme declares its --motion for the animation layer.
+     From this folder the links are ../themes/...; copied to a destination root, use themes/...
+     The animation layer (assets/anim/) always goes last; ?print renders the PDF without it.
+     assets/fit/fit.js zooms the content of each content slide to fill it, on screen and in ?print. -->
+<link rel="stylesheet" href="themes/deck-base.css">
+<link rel="stylesheet" href="themes/cuaderno.css">
+<style>/* figure-full */
+  :where(.figure-full) { justify-content: center; gap: 28px; }
+  :where(.figure-full figure) { align-self: stretch; margin: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 24px; }
+  :where(.figure-full figure > img, .figure-full figure > svg) { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  :where(.figure-full figcaption) { font-size: 34px; color: var(--muted); }
+</style>
+<style>/* flow-steps */
+  :where(.flow-steps) { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 96px; }
+  :where(.flow-steps li) { position: relative; display: flex; flex-direction: column; align-items: center; gap: 28px; font-size: 46px; font-weight: 600; text-align: center; }
+  :where(.flow-steps .dot) { width: 170px; height: 170px; border-radius: 50%; display: grid; place-items: center; background: var(--a1);
+    color: var(--dot-fg, var(--bg)); font-family: var(--display); font-weight: var(--dw); font-size: 80px; }
+  :where(.flow-steps li:nth-child(3n+2) .dot) { background: var(--a2); }
+  :where(.flow-steps li:nth-child(3n) .dot) { background: var(--a3); }
+  :where(.flow-steps .desc) { margin: -12px 0 0; max-width: 460px; font-size: 34px; font-weight: 400; line-height: 1.25; color: inherit; opacity: .78; }
+  :where(.flow-steps li:not(:last-child))::after { content: "→"; position: absolute; right: -48px; top: 38px; transform: translateX(50%);
+    font-size: 80px; line-height: 1; color: var(--muted); }
+</style>
+<style>/* recap */
+  :where(.recap) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 40px; }
+  :where(.recap li) { display: flex; align-items: center; gap: 40px; font-size: 52px; font-weight: 600; }
+  :where(.recap .dot) { flex: none; width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; background: var(--a1);
+    color: var(--dot-fg, var(--bg)); font-family: var(--display); font-weight: var(--dw); font-size: 56px; }
+  :where(.recap li:nth-child(3n+2) .dot) { background: var(--a2); }
+  :where(.recap li:nth-child(3n) .dot) { background: var(--a3); }
+</style>
+<style>/* mascot */
+  :where(.mascot) { --m-size: 280px; display: block; flex: none; height: var(--m-size); width: auto; aspect-ratio: 1; overflow: visible; }
+  :where(.mascot-say) { --m-size: 280px; }
+  :where(.mascot.s, .mascot.s + .mascot-say) { --m-size: 200px; }
+  :where(.mascot.m, .mascot.m + .mascot-say) { --m-size: 280px; }
+  :where(.mascot.l, .mascot.l + .mascot-say) { --m-size: 380px; }
+  :where(.mascot.wide) { aspect-ratio: calc(1.5 + (var(--len, 1) - 1) * .6); }
+  :where(.mascot.flip) { transform: scaleX(-1); }
+  :where(.slide.alt .mascot, .slide.alt .mascot-say) { --m-ink: var(--alt-fg); --m-belly: var(--alt-bg); --m-surface: var(--alt-bg); }
+
+  :where(.mascot-say) { position: relative; z-index: 2; width: max-content; max-width: 520px; margin: 0; padding: 18px 30px 20px;
+    background: var(--bg); color: var(--fg); border: 4px solid currentColor; border-radius: 30px;
+    font: var(--dw) 36px/1.18 var(--display); letter-spacing: var(--ls); text-wrap: balance; }
+  :where(.mascot-say)::after { content: ""; position: absolute; left: var(--tail-l, 40px); right: var(--tail-r, auto); bottom: -16px; width: 28px; height: 28px;
+    background: inherit; border: 4px solid currentColor; border-width: 0 4px 4px 0; rotate: 45deg; }
+  :where(.slide.alt .mascot-say) { background: var(--alt-bg); color: var(--alt-fg); }
+
+  /* Peeking mascots sit on the slide edge: they beat deck-base's ".slide > *" (position: relative). */
+  .slide > .mascot:where(.peek-r, .peek-b), .slide > .mascot:where(.peek-r, .peek-b) + .mascot-say { position: absolute; z-index: 2; }
+  :where(.mascot.peek-r) { right: calc(var(--m-size) * -.2); bottom: var(--m-y, 150px); rotate: -8deg; transform-origin: 100% 100%; }
+  :where(.mascot.peek-b) { left: var(--m-x, 66%); bottom: calc(var(--m-size) * -.2); }
+  :where(.mascot.peek-r + .mascot-say) { right: calc(var(--m-size) * .62); bottom: calc(var(--m-y, 150px) + var(--m-size) * 1.02); --tail-l: auto; --tail-r: 40px; --say-ox: 100%; }
+  :where(.mascot.peek-b + .mascot-say) { right: calc(100% - var(--m-x, 66%) - var(--m-size) * .3); bottom: calc(var(--m-size) * .84); --tail-l: auto; --tail-r: 40px; --say-ox: 100%; }
+
+  /* in: the character stands whole inside the slide, in a right gutter (.slide.has-mascot) the content never enters. */
+  .slide.has-mascot { --mr: 70px; --mb: 130px; --ms: 270px; padding-right: 400px; }
+  .slide.alt.has-mascot { --mr: 140px; --mb: calc(50% - 230px); --ms: 460px; padding-right: 700px; }
+  .slide > .mascot.in { position: absolute; z-index: 2; right: var(--mr); bottom: var(--mb); --m-size: var(--ms); rotate: none; }
+  .slide > .mascot.in + .mascot-say { position: absolute; z-index: 3; right: var(--mr); bottom: calc(var(--mb) + var(--ms) * .98);
+    max-width: 330px; font-size: 32px; --tail-l: auto; --tail-r: 60px; --say-ox: 100%; }
+  .slide.alt > .mascot.in + .mascot-say { max-width: 460px; font-size: 40px; }
+
+  :where(.mascot-row) { position: relative; display: flex; align-items: flex-end; gap: 72px; }
+  :where(.mascot-row.rev) { flex-direction: row-reverse; }
+  :where(.mascot-row > .mascot-say) { position: absolute; left: calc(var(--m-size) * .62); bottom: calc(var(--m-size) * .9); }
+  :where(.mascot-row.rev > .mascot-say) { left: auto; right: calc(var(--m-size) * .62); --tail-l: auto; --tail-r: 40px; --say-ox: 100%; }
+  :where(.mascot-target) { flex: 1; min-width: 0; margin: 0; padding: 44px 52px; border: 4px solid var(--fg); border-left: 18px solid var(--a1); border-radius: 18px; background: var(--bg); }
+  :where(.mascot-target .term) { margin: 0 0 14px; font: var(--dw) 56px/1.1 var(--display); letter-spacing: var(--ls); color: var(--a1); }
+  :where(.mascot-target .ex) { margin-top: 18px; color: var(--muted); }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    :where(body:not(.print) .slide.active .mascot) { --m-blink: mascot-blink; --m-nudge: mascot-nudge; transform-origin: 50% 100%;
+      animation: mascot-pop .6s cubic-bezier(.3,1.5,.5,1) .6s both, mascot-breathe 3.4s ease-in-out 1.3s infinite; }
+    :where(body:not(.print) .slide.active .mascot.peek-r) { animation-name: mascot-peek-r, mascot-breathe; animation-timing-function: cubic-bezier(.2,.9,.3,1.15), ease-in-out; }
+    :where(body:not(.print) .slide.active .mascot.peek-b) { animation-name: mascot-peek-b, mascot-breathe; animation-timing-function: cubic-bezier(.2,.9,.3,1.15), ease-in-out; }
+    :where(body:not(.print) .slide.active .mascot-say) { transform-origin: var(--say-ox, 0%) 100%; animation: mascot-say .45s cubic-bezier(.3,1.6,.5,1) 1.2s both; }
+  }
+  @keyframes mascot-pop { from { opacity: 0; scale: .5; } to { opacity: 1; scale: 1; } }
+  @keyframes mascot-peek-r { from { translate: 110% 0; } to { translate: 0 0; } }
+  @keyframes mascot-peek-b { from { translate: 0 100%; } to { translate: 0 0; } }
+  @keyframes mascot-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.02 1.025; } }
+  @keyframes mascot-say { from { opacity: 0; scale: .3; } to { opacity: 1; scale: 1; } }
+  @keyframes mascot-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  @keyframes mascot-nudge { 0%, 60%, 100% { transform: rotate(0); } 75% { transform: rotate(-7deg); } 88% { transform: rotate(2deg); } }
+</style>
+<style>/* v2 additions: color code, icon in step marker, ink markers */
+.cA { color: var(--a1); } .cB { color: var(--a2); } .cG { color: var(--a3); }
+.flow-steps .dot svg { width: 92px; height: 92px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ink .dot { color: var(--fg) !important; }
+</style>
+<link rel="stylesheet" href="assets/anim/anim.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <style>
+    .m-c { --mi: var(--m-ink, var(--fg, #1D1D22)); --mb: var(--m-belly, var(--bg, #FFFBF2));
+      --ma: var(--m-accent, var(--a1, #E4572E)); --ma2: var(--m-accent2, var(--a2, #1F9E8F));
+      --msh: color-mix(in srgb, var(--mi) 42%, var(--mbody)); stroke-linejoin: round; stroke-linecap: round; }
+    /* Pingo keeps natural penguin colors in every theme (D9): never derived from --fg/--bg. Only the scarf, its
+       tassel and the sign follow --m-accent, lifted to lightness .52 so a dark accent (retro navy) never melts into
+       his blue-black body; a near-black, grey accent (terminal .alt) becomes a light tint of itself. */
+    .m-c.m-pingo { --mi: #11141B; --mb: #FBF8F1;
+      --p-back: #1C2230; --p-plane: #2B3345; --p-belly: #FBF8F1; --p-shade: #E6DED0;
+      --p-beak: #F29A2E; --p-beak2: #D9771C; --p-eye: #141821; --p-cheek: #F4A6A8;
+      --p-scarf: oklch(from var(--ma) max(l, .52, clamp(0, (.35 - l) * 100 - c * 400, .82)) c h); --p-scarf2: oklch(from var(--p-scarf) calc(l - .11) c h);
+      --p-rim: var(--m-rim, oklch(from var(--m-surface, var(--bg, #FFFFFF)) .96 .012 90 / clamp(0, (.6 - l) * 25, 1))); }
+    .m-pingo .pk { fill: var(--p-back); } .m-pingo .pp { fill: var(--p-plane); } .m-pingo .pw { fill: var(--p-belly); }
+    .m-pingo .ps { fill: var(--p-shade); } .m-pingo .po { fill: var(--p-beak); } .m-pingo .po2 { fill: var(--p-beak2); }
+    .m-pingo .pe { fill: var(--p-eye); } .m-pingo .pc { fill: var(--p-cheek); } .m-pingo .nf { fill: none; }
+    .m-pingo .sc { fill: var(--p-scarf); } .m-pingo .sc2 { fill: var(--p-scarf2); }
+    .m-pingo .sf { fill: none; stroke: var(--p-scarf); stroke-width: 3.5; }
+    .m-pingo .rim { fill: var(--p-rim); stroke: var(--p-rim); stroke-width: 13; }
+    .m-salchi { --mbody: var(--m-body, color-mix(in srgb, var(--mi) 26%, var(--mb))); }
+    /* Capi keeps natural capybara colors in every theme, like Pingo (D9): warm brown fur, a lighter snout and back,
+       darker legs and jaw, dark-brown outline and eyes. --m-body recolors the fur (its tones follow); the «?» takes
+       --m-accent (lifted like the scarf), the ticks a dark tone of it, the clip --m-accent2; the orange stays orange; light rim on dark slides. */
+    .m-c.m-capi { --mi: #2E1E14; --mb: #FBF6EC;
+      --c-fur: var(--m-body, #A8724A); --c-fur2: oklch(from var(--c-fur) calc(l - .1) c h); --c-fur3: oklch(from var(--c-fur) calc(l + .09) calc(c * .85) h);
+      --c-eye: #24170F; --c-cheek: #EFA08E;
+      --c-fruit: #F39A2E; --c-fruit2: #D9761C; --c-acc: oklch(from var(--ma) max(l, .52, clamp(0, (.35 - l) * 100 - c * 400, .82)) c h);
+      --c-rim: var(--m-rim, oklch(from var(--m-surface, var(--bg, #FFFFFF)) .96 .012 90 / clamp(0, (.6 - l) * 25, 1))); }
+    .m-capi .cf { fill: var(--c-fur); } .m-capi .cf2 { fill: var(--c-fur2); } .m-capi .cf3 { fill: var(--c-fur3); }
+    .m-capi .cin { fill: oklch(from var(--c-fur) calc(l - .2) c h); } .m-capi .ce { fill: var(--c-eye); } .m-capi .pc { fill: var(--c-cheek); }
+    .m-capi .fr { fill: var(--c-fruit); } .m-capi .fr2 { fill: var(--c-fruit2); } .m-capi .hl { fill: #FFFDF6; } .m-capi .nf { fill: none; }
+    .m-capi .fl { fill: none; stroke: var(--c-fur2); stroke-width: 3.5; } .m-capi .q { fill: var(--c-acc); } .m-capi .lf { fill: #6FA94E; }
+    .m-capi .ck2 { fill: none; stroke: oklch(from var(--ma) min(l, .5) max(c, .02) h); stroke-width: 5; }
+    .m-capi .rim { fill: var(--c-rim); stroke: var(--c-rim); stroke-width: 13; }
+    .m-c.m-lechu { --mi: #1E1A17; --mb: #FBF6EC;
+      --l-body: var(--m-body, #9A6A43); --l-wing: #7A5133; --l-shade: #835834;
+      --l-face: #F3E4C6; --l-belly: #EFDDBB; --l-vee: #B98A5E; --l-page: #FFFDF7;
+      --l-beak: #F2A23A; --l-beak2: #D98222; --l-eye: #1E1A17; --l-cheek: #F4A6A8;
+      --l-glint: rgb(255 255 255 / .75);
+      --l-rim: var(--m-rim, oklch(from var(--m-surface, var(--bg, #FFFFFF)) .96 .012 90 / clamp(0, (.6 - l) * 25, 1))); }
+    .m-lechu .lk { fill: var(--l-body); }
+    .m-lechu .lk2 { fill: var(--l-wing); }
+    .m-lechu .ld { fill: var(--l-shade); }
+    .m-lechu .lf { fill: var(--l-face); }
+    .m-lechu .lw { fill: var(--l-belly); }
+    .m-lechu .lv { fill: none; stroke: var(--l-vee); stroke-width: 3.5; stroke-linecap: round; }
+    .m-lechu .lp { fill: var(--l-page); }
+    .m-lechu .lo { fill: var(--l-beak); }
+    .m-lechu .lo2 { fill: var(--l-beak2); }
+    .m-lechu .le { fill: var(--l-eye); }
+    .m-lechu .lc { fill: var(--l-cheek); }
+    .m-lechu .lg { fill: none; stroke: var(--l-glint); stroke-width: 3; stroke-linecap: round; }
+    .m-lechu .nf { fill: none; }
+    .m-lechu .rim { fill: var(--l-rim); stroke: var(--l-rim); stroke-width: 13; }
+    .m-c .o { stroke: var(--mi); stroke-width: 5; }
+    .m-c .bd { fill: var(--mbody); } .m-c .sh { fill: var(--msh); } .m-c .be { fill: var(--mb); }
+    .m-c .ink { fill: var(--mi); } .m-c .ac { fill: var(--ma); } .m-c .ac2 { fill: var(--ma2); }
+    .m-c .ck { fill: color-mix(in srgb, var(--ma) 40%, var(--mb)); }
+    .m-c .ln { fill: none; stroke: var(--mi); stroke-width: 5; }
+    .m-c .lt { fill: none; stroke: var(--mi); stroke-width: 3.5; }
+    .m-c .lb { fill: none; stroke: var(--mb); stroke-width: 4; }
+    .m-c .la { fill: none; stroke: var(--ma); stroke-width: 5; }
+    .m-c .tx { fill: var(--mb); font: 800 22px/1 var(--display, sans-serif); text-anchor: middle; }
+    .m-c .q { fill: var(--ma); stroke: var(--mi); stroke-width: 3; paint-order: stroke; font: 900 64px/1 var(--display, sans-serif); text-anchor: middle; }
+    .m-pingo .q { fill: var(--p-scarf); }
+    .m-pingo .tx { fill: oklch(from var(--p-scarf) clamp(.17, (.72 - l) * 100, .98) .01 90); }
+    .m-c .m-eyes { transform-box: fill-box; transform-origin: center; animation: var(--m-blink, none) 5.2s ease-in-out infinite; }
+    .m-c .m-arm { transform-box: view-box; transform-origin: var(--ox) var(--oy); animation: var(--m-nudge, none) 1.6s ease-in-out infinite; }
+    .m-c .m-mid { transform-box: view-box; transform-origin: 70px 0; transform: scaleX(var(--len, 1)); }
+    .m-c .m-mid .ln { stroke-linecap: butt; }
+    .m-c .m-front { transform: translateX(calc((var(--len, 1) - 1) * 120px)); }
+  </style>
+
+  <!-- ===== Pingo: penguin with a scarf, the main guide. Fixed natural palette (D9); only the scarf,
+       its tassel and the «¡Ojo!» sign take the theme accent; .rim is the light outline for dark slides. ===== -->
+  <symbol id="m-pingo-point" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-pingo">
+      <g class="rim">
+      <path d="M100 24 C139 24 161 60 161 108 C161 157 140 185 100 185 C60 185 39 157 39 108 C39 60 61 24 100 24 Z"/>
+      <path d="M50 108 C32 124 28 146 36 160 C44 152 50 136 54 122 Z"/>
+      <ellipse cx="80" cy="185" rx="16" ry="7"/>
+      <ellipse cx="120" cy="185" rx="16" ry="7"/>
+      <path d="M98 26 C93 14 103 8 109 17" style="fill:none"/>
+      </g>
+      <path class="pp o" d="M50 108 C32 124 28 146 36 160 C44 152 50 136 54 122 Z"/>
+      <g class="m-arm" style="--ox:150px;--oy:116px">
+      <path class="rim" d="M146 106 C166 96 184 88 196 86 C199 94 191 103 177 111 C167 117 157 123 150 128 Z"/>
+      <path class="pp o" d="M146 106 C166 96 184 88 196 86 C199 94 191 103 177 111 C167 117 157 123 150 128 Z"/>
+      </g>
+      <ellipse class="po" cx="80" cy="185" rx="16" ry="7"/>
+      <path class="po2" d="M65 186.5 A15 5.5 0 0 0 95 186.5 Z"/>
+      <ellipse class="o nf" cx="80" cy="185" rx="16" ry="7"/>
+      <ellipse class="po" cx="120" cy="185" rx="16" ry="7"/>
+      <path class="po2" d="M105 186.5 A15 5.5 0 0 0 135 186.5 Z"/>
+      <ellipse class="o nf" cx="120" cy="185" rx="16" ry="7"/>
+      <path class="pk o" d="M100 24 C139 24 161 60 161 108 C161 157 140 185 100 185 C60 185 39 157 39 108 C39 60 61 24 100 24 Z"/>
+      <path class="pp" d="M70 36 C52 52 45 78 45 108 C45 134 50 152 60 166 C55 146 54 126 55 106 C56 80 61 56 70 36 Z"/>
+      <path class="pw" d="M100 58 C106 44 134 40 140 62 C146 84 132 100 112 104 C106 105 102 108 100 112 C98 108 94 105 88 104 C68 100 54 84 60 62 C66 40 94 44 100 58 Z"/>
+      <ellipse class="pw" cx="100" cy="146" rx="42" ry="34"/>
+      <path class="ps" d="M62 160 C70 174 84 180 100 180 C116 180 130 174 138 160 C126 170 114 173 100 173 C86 173 74 170 62 160 Z"/>
+      <path class="ln" d="M98 26 C93 14 103 8 109 17"/>
+      <g class="m-eyes">
+      <ellipse class="pe" cx="89" cy="76" rx="9.5" ry="12"/>
+      <ellipse class="pe" cx="121" cy="76" rx="9.5" ry="12"/>
+      <circle class="pw" cx="92.4" cy="71.2" r="3.8"/>
+      <circle class="pw" cx="124.4" cy="71.2" r="3.8"/>
+      <circle class="pw" cx="85.4" cy="81.4" r="1.6"/>
+      <circle class="pw" cx="117.4" cy="81.4" r="1.6"/>
+      </g>
+      <path class="lt" d="M110 57 Q120 51 131 56"/>
+      <ellipse class="pc" cx="72" cy="94" rx="7.5" ry="4.5"/>
+      <ellipse class="pc" cx="134" cy="94" rx="7.5" ry="4.5"/>
+      <path class="po" d="M89 90 C95 85 109 85 115 90 C112 98 107 103 102 103 C97 103 92 98 89 90 Z"/>
+      <path class="po2" d="M91.5 95 C98 98.5 106 98.5 112.5 95 C110 100 106 103 102 103 C98 103 94 100 91.5 95 Z"/>
+      <path class="o nf" d="M89 90 C95 85 109 85 115 90 C112 98 107 103 102 103 C97 103 92 98 89 90 Z" style="stroke-width:3.5"/>
+      <path class="sc" d="M43 106 C76 120 124 120 157 106 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="sc2" d="M42 115 C76 131 124 131 158 115 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="o nf" d="M43 106 C76 120 124 120 157 106 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="sc o" d="M64 127 L55 163 L71 166 L77 129 Z"/>
+      <path class="sc2" d="M71 128.5 L65 165 L71 166 L77 129 Z"/>
+      <path class="o nf" d="M64 127 L55 163 L71 166 L77 129 Z"/>
+      <path class="lb" d="M58.5 146 L73.5 149 M57 154 L72 157"/>
+      <path class="sf" d="M57.5 167 L56.5 173 M63 168 L62 174 M68.5 169 L67.5 175"/>
+      <path class="sc o" d="M58 120 C64 113 76 114 80 121 C83 128 76 135 68 134 C60 133 55 126 58 120 Z"/>
+      <path class="sc2" d="M60 129 C64 133 72 135 78 131 C76 134 72 135 68 134 C64 133.5 61.5 131.5 60 129 Z"/>
+    </g>
+  </symbol>
+
+  <symbol id="m-pingo-think" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-pingo">
+      <g class="rim">
+      <path d="M100 24 C139 24 161 60 161 108 C161 157 140 185 100 185 C60 185 39 157 39 108 C39 60 61 24 100 24 Z"/>
+      <path d="M150 108 C168 124 172 146 164 160 C156 152 150 136 146 122 Z"/>
+      <ellipse cx="80" cy="185" rx="16" ry="7"/>
+      <ellipse cx="120" cy="185" rx="16" ry="7"/>
+      <path d="M98 26 C93 14 103 8 109 17" style="fill:none"/>
+      <path d="M46 112 C60 124 78 120 92 110 C97 106 95 99 88 101 C76 107 62 108 50 102 Z"/>
+      </g>
+      <path class="pp o" d="M150 108 C168 124 172 146 164 160 C156 152 150 136 146 122 Z"/>
+      <ellipse class="po" cx="80" cy="185" rx="16" ry="7"/>
+      <path class="po2" d="M65 186.5 A15 5.5 0 0 0 95 186.5 Z"/>
+      <ellipse class="o nf" cx="80" cy="185" rx="16" ry="7"/>
+      <ellipse class="po" cx="120" cy="185" rx="16" ry="7"/>
+      <path class="po2" d="M105 186.5 A15 5.5 0 0 0 135 186.5 Z"/>
+      <ellipse class="o nf" cx="120" cy="185" rx="16" ry="7"/>
+      <path class="pk o" d="M100 24 C139 24 161 60 161 108 C161 157 140 185 100 185 C60 185 39 157 39 108 C39 60 61 24 100 24 Z"/>
+      <path class="pp" d="M70 36 C52 52 45 78 45 108 C45 134 50 152 60 166 C55 146 54 126 55 106 C56 80 61 56 70 36 Z"/>
+      <path class="pw" d="M100 58 C106 44 134 40 140 62 C146 84 132 100 112 104 C106 105 102 108 100 112 C98 108 94 105 88 104 C68 100 54 84 60 62 C66 40 94 44 100 58 Z"/>
+      <ellipse class="pw" cx="100" cy="146" rx="42" ry="34"/>
+      <path class="ps" d="M62 160 C70 174 84 180 100 180 C116 180 130 174 138 160 C126 170 114 173 100 173 C86 173 74 170 62 160 Z"/>
+      <path class="ln" d="M98 26 C93 14 103 8 109 17"/>
+      <g class="m-eyes">
+      <ellipse class="pe" cx="89" cy="71" rx="8.5" ry="11"/>
+      <ellipse class="pe" cx="121" cy="71" rx="8.5" ry="11"/>
+      <circle class="pw" cx="92.1" cy="66.6" r="3.4"/>
+      <circle class="pw" cx="124.1" cy="66.6" r="3.4"/>
+      <circle class="pw" cx="85.8" cy="76.0" r="1.4"/>
+      <circle class="pw" cx="117.8" cy="76.0" r="1.4"/>
+      </g>
+      <path class="lt" d="M71 57 Q80 54 90 57"/>
+      <path class="lt" d="M110 53 Q121 46 132 52"/>
+      <ellipse class="pc" cx="71" cy="92" rx="6.5" ry="4"/>
+      <ellipse class="pc" cx="132" cy="92" rx="6.5" ry="4"/>
+      <path class="po" d="M89 90 C95 85 109 85 115 90 C112 98 107 103 102 103 C97 103 92 98 89 90 Z"/>
+      <path class="po2" d="M91.5 95 C98 98.5 106 98.5 112.5 95 C110 100 106 103 102 103 C98 103 94 100 91.5 95 Z"/>
+      <path class="o nf" d="M89 90 C95 85 109 85 115 90 C112 98 107 103 102 103 C97 103 92 98 89 90 Z" style="stroke-width:3.5"/>
+      <path class="sc" d="M43 106 C76 120 124 120 157 106 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="sc2" d="M42 115 C76 131 124 131 158 115 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="o nf" d="M43 106 C76 120 124 120 157 106 L159 122 C124 138 76 138 41 122 Z"/>
+      <g transform="matrix(-1 0 0 1 200 0)">
+      <path class="sc o" d="M64 127 L55 163 L71 166 L77 129 Z"/>
+      <path class="sc2" d="M71 128.5 L65 165 L71 166 L77 129 Z"/>
+      <path class="o nf" d="M64 127 L55 163 L71 166 L77 129 Z"/>
+      <path class="lb" d="M58.5 146 L73.5 149 M57 154 L72 157"/>
+      <path class="sf" d="M57.5 167 L56.5 173 M63 168 L62 174 M68.5 169 L67.5 175"/>
+      <path class="sc o" d="M58 120 C64 113 76 114 80 121 C83 128 76 135 68 134 C60 133 55 126 58 120 Z"/>
+      <path class="sc2" d="M60 129 C64 133 72 135 78 131 C76 134 72 135 68 134 C64 133.5 61.5 131.5 60 129 Z"/>
+      </g>
+      <path class="pp o" d="M46 112 C60 124 78 120 92 110 C97 106 95 99 88 101 C76 107 62 108 50 102 Z"/>
+      <circle class="pw o" cx="150" cy="38" r="5" style="stroke-width:3.5"/>
+      <circle class="pw o" cx="164" cy="22" r="7.5" style="stroke-width:3.5"/>
+      <circle class="pw o" cx="184" cy="6" r="10" style="stroke-width:3.5"/>
+    </g>
+  </symbol>
+
+  <symbol id="m-pingo-warn" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-pingo">
+      <g class="rim">
+      <path d="M100 24 C139 24 161 60 161 108 C161 157 140 185 100 185 C60 185 39 157 39 108 C39 60 61 24 100 24 Z"/>
+      <path d="M150 108 C168 124 172 146 164 160 C156 152 150 136 146 122 Z"/>
+      <ellipse cx="80" cy="185" rx="16" ry="7"/>
+      <ellipse cx="120" cy="185" rx="16" ry="7"/>
+      <path d="M98 26 C93 14 103 8 109 17" style="fill:none"/>
+      <path d="M36 128 L24 50" style="fill:none;stroke-width:19"/>
+      <path d="M50 132 C44 120 38 112 32 110 C24 110 24 120 32 128 C36 134 42 140 48 144 Z"/>
+      <g transform="rotate(-6 28 34)">
+      <rect x="-14" y="8" width="88" height="48" rx="8"/>
+      </g>
+      </g>
+      <path class="pp o" d="M150 108 C168 124 172 146 164 160 C156 152 150 136 146 122 Z"/>
+      <path class="ln" d="M36 128 L24 50" style="stroke-width:6"/>
+      <ellipse class="po" cx="80" cy="185" rx="16" ry="7"/>
+      <path class="po2" d="M65 186.5 A15 5.5 0 0 0 95 186.5 Z"/>
+      <ellipse class="o nf" cx="80" cy="185" rx="16" ry="7"/>
+      <ellipse class="po" cx="120" cy="185" rx="16" ry="7"/>
+      <path class="po2" d="M105 186.5 A15 5.5 0 0 0 135 186.5 Z"/>
+      <ellipse class="o nf" cx="120" cy="185" rx="16" ry="7"/>
+      <path class="pk o" d="M100 24 C139 24 161 60 161 108 C161 157 140 185 100 185 C60 185 39 157 39 108 C39 60 61 24 100 24 Z"/>
+      <path class="pp" d="M70 36 C52 52 45 78 45 108 C45 134 50 152 60 166 C55 146 54 126 55 106 C56 80 61 56 70 36 Z"/>
+      <path class="pw" d="M100 58 C106 44 134 40 140 62 C146 84 132 100 112 104 C106 105 102 108 100 112 C98 108 94 105 88 104 C68 100 54 84 60 62 C66 40 94 44 100 58 Z"/>
+      <ellipse class="pw" cx="100" cy="146" rx="42" ry="34"/>
+      <path class="ps" d="M62 160 C70 174 84 180 100 180 C116 180 130 174 138 160 C126 170 114 173 100 173 C86 173 74 170 62 160 Z"/>
+      <path class="ln" d="M98 26 C93 14 103 8 109 17"/>
+      <g class="m-eyes">
+      <ellipse class="pe" cx="85" cy="77" rx="8" ry="9.5"/>
+      <ellipse class="pe" cx="117" cy="77" rx="8" ry="9.5"/>
+      <circle class="pw" cx="87.9" cy="73.2" r="3.2"/>
+      <circle class="pw" cx="119.9" cy="73.2" r="3.2"/>
+      <circle class="pw" cx="82.0" cy="81.3" r="1.4"/>
+      <circle class="pw" cx="114.0" cy="81.3" r="1.4"/>
+      </g>
+      <path class="lt" d="M70 63 L90 57"/>
+      <path class="lt" d="M132 63 L112 57"/>
+      <path class="po" d="M89 90 C95 85 109 85 115 90 C112 98 107 103 102 103 C97 103 92 98 89 90 Z"/>
+      <path class="po2" d="M91.5 95 C98 98.5 106 98.5 112.5 95 C110 100 106 103 102 103 C98 103 94 100 91.5 95 Z"/>
+      <path class="o nf" d="M89 90 C95 85 109 85 115 90 C112 98 107 103 102 103 C97 103 92 98 89 90 Z" style="stroke-width:3.5"/>
+      <ellipse class="pe" cx="102" cy="110" rx="3.5" ry="4.5"/>
+      <path class="sc" d="M43 106 C76 120 124 120 157 106 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="sc2" d="M42 115 C76 131 124 131 158 115 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="o nf" d="M43 106 C76 120 124 120 157 106 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="sc o" d="M64 127 L55 163 L71 166 L77 129 Z"/>
+      <path class="sc2" d="M71 128.5 L65 165 L71 166 L77 129 Z"/>
+      <path class="o nf" d="M64 127 L55 163 L71 166 L77 129 Z"/>
+      <path class="lb" d="M58.5 146 L73.5 149 M57 154 L72 157"/>
+      <path class="sf" d="M57.5 167 L56.5 173 M63 168 L62 174 M68.5 169 L67.5 175"/>
+      <path class="sc o" d="M58 120 C64 113 76 114 80 121 C83 128 76 135 68 134 C60 133 55 126 58 120 Z"/>
+      <path class="sc2" d="M60 129 C64 133 72 135 78 131 C76 134 72 135 68 134 C64 133.5 61.5 131.5 60 129 Z"/>
+      <path class="pp o" d="M50 132 C44 120 38 112 32 110 C24 110 24 120 32 128 C36 134 42 140 48 144 Z"/>
+      <g transform="rotate(-6 28 34)">
+      <rect class="sc o" x="-14" y="8" width="88" height="48" rx="8"/>
+      <rect class="sc2" x="-11.5" y="46" width="83" height="7.5" rx="3"/>
+      <rect class="o nf" x="-14" y="8" width="88" height="48" rx="8"/>
+      <text class="tx" x="30" y="38" textLength="68" lengthAdjust="spacingAndGlyphs">¡Ojo!</text>
+      </g>
+    </g>
+  </symbol>
+
+  <symbol id="m-pingo-cheer" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-pingo">
+      <g class="rim">
+      <path d="M100 24 C139 24 161 60 161 108 C161 157 140 185 100 185 C60 185 39 157 39 108 C39 60 61 24 100 24 Z"/>
+      <path d="M54 104 C36 90 22 68 18 46 C30 40 46 56 64 84 Z"/>
+      <path d="M146 104 C164 90 178 68 182 46 C170 40 154 56 136 84 Z"/>
+      <ellipse cx="78" cy="185" rx="16" ry="7"/>
+      <ellipse cx="122" cy="185" rx="16" ry="7"/>
+      <path d="M98 26 C93 14 103 8 109 17" style="fill:none"/>
+      </g>
+      <path class="pp o" d="M54 104 C36 90 22 68 18 46 C30 40 46 56 64 84 Z"/>
+      <path class="pp o" d="M146 104 C164 90 178 68 182 46 C170 40 154 56 136 84 Z"/>
+      <ellipse class="po" cx="78" cy="185" rx="16" ry="7"/>
+      <path class="po2" d="M63 186.5 A15 5.5 0 0 0 93 186.5 Z"/>
+      <ellipse class="o nf" cx="78" cy="185" rx="16" ry="7"/>
+      <ellipse class="po" cx="122" cy="185" rx="16" ry="7"/>
+      <path class="po2" d="M107 186.5 A15 5.5 0 0 0 137 186.5 Z"/>
+      <ellipse class="o nf" cx="122" cy="185" rx="16" ry="7"/>
+      <path class="pk o" d="M100 24 C139 24 161 60 161 108 C161 157 140 185 100 185 C60 185 39 157 39 108 C39 60 61 24 100 24 Z"/>
+      <path class="pp" d="M70 36 C52 52 45 78 45 108 C45 134 50 152 60 166 C55 146 54 126 55 106 C56 80 61 56 70 36 Z"/>
+      <path class="pw" d="M100 58 C106 44 134 40 140 62 C146 84 132 100 112 104 C106 105 102 108 100 112 C98 108 94 105 88 104 C68 100 54 84 60 62 C66 40 94 44 100 58 Z"/>
+      <ellipse class="pw" cx="100" cy="146" rx="42" ry="34"/>
+      <path class="ps" d="M62 160 C70 174 84 180 100 180 C116 180 130 174 138 160 C126 170 114 173 100 173 C86 173 74 170 62 160 Z"/>
+      <path class="ln" d="M98 26 C93 14 103 8 109 17"/>
+      <path class="ln" d="M76 80 Q85 67 94 80"/>
+      <path class="ln" d="M106 80 Q115 67 124 80"/>
+      <ellipse class="pc" cx="72" cy="92" rx="8" ry="5"/>
+      <ellipse class="pc" cx="128" cy="92" rx="8" ry="5"/>
+      <path class="po2 o" d="M92 96 L108 96 C106 105 103 108 100 108 C97 108 94 105 92 96 Z" style="stroke-width:3.5"/>
+      <path class="pc" d="M95.5 103 C97 101 103 101 104.5 103 C103.5 106 102 107.5 100 107.5 C98 107.5 96.5 106 95.5 103 Z"/>
+      <path class="po o" d="M89 89 C95 84 105 84 111 89 C108 93 104 95.5 100 95.5 C96 95.5 92 93 89 89 Z" style="stroke-width:3.5"/>
+      <path class="sc" d="M43 106 C76 120 124 120 157 106 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="sc2" d="M42 115 C76 131 124 131 158 115 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="o nf" d="M43 106 C76 120 124 120 157 106 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="sc o" d="M64 127 L55 163 L71 166 L77 129 Z"/>
+      <path class="sc2" d="M71 128.5 L65 165 L71 166 L77 129 Z"/>
+      <path class="o nf" d="M64 127 L55 163 L71 166 L77 129 Z"/>
+      <path class="lb" d="M58.5 146 L73.5 149 M57 154 L72 157"/>
+      <path class="sf" d="M57.5 167 L56.5 173 M63 168 L62 174 M68.5 169 L67.5 175"/>
+      <path class="sc o" d="M58 120 C64 113 76 114 80 121 C83 128 76 135 68 134 C60 133 55 126 58 120 Z"/>
+      <path class="sc2" d="M60 129 C64 133 72 135 78 131 C76 134 72 135 68 134 C64 133.5 61.5 131.5 60 129 Z"/>
+      <rect class="ac o" x="10" y="16" width="12" height="7" rx="2" transform="rotate(-25 16 19)" style="stroke-width:3"/>
+      <rect class="ac2 o" x="178" y="20" width="12" height="7" rx="2" transform="rotate(30 184 23)" style="stroke-width:3"/>
+      <path class="la" d="M60 18 L66 30"/>
+      <path class="la" d="M140 30 L146 18"/>
+      <circle class="ac2 o" cx="24" cy="98" r="4" style="stroke-width:3"/>
+      <circle class="ac o" cx="176" cy="98" r="4" style="stroke-width:3"/>
+    </g>
+  </symbol>
+
+  <symbol id="m-pingo-ask" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-pingo">
+      <text class="q" x="168" y="58" transform="rotate(12 168 40)">?</text>
+      <g transform="rotate(-7 100 186)">
+      <g class="rim">
+      <path d="M100 24 C139 24 161 60 161 108 C161 157 140 185 100 185 C60 185 39 157 39 108 C39 60 61 24 100 24 Z"/>
+      <path d="M150 108 C168 124 172 146 164 160 C156 152 150 136 146 122 Z"/>
+      <path d="M50 104 C38 90 34 70 40 52 C48 56 54 76 60 92 Z"/>
+      <ellipse cx="80" cy="185" rx="16" ry="7"/>
+      <ellipse cx="120" cy="185" rx="16" ry="7"/>
+      <path d="M98 26 C93 14 103 8 109 17" style="fill:none"/>
+      </g>
+      <path class="pp o" d="M150 108 C168 124 172 146 164 160 C156 152 150 136 146 122 Z"/>
+      <path class="pp o" d="M50 104 C38 90 34 70 40 52 C48 56 54 76 60 92 Z"/>
+      <ellipse class="po" cx="80" cy="185" rx="16" ry="7"/>
+      <path class="po2" d="M65 186.5 A15 5.5 0 0 0 95 186.5 Z"/>
+      <ellipse class="o nf" cx="80" cy="185" rx="16" ry="7"/>
+      <ellipse class="po" cx="120" cy="185" rx="16" ry="7"/>
+      <path class="po2" d="M105 186.5 A15 5.5 0 0 0 135 186.5 Z"/>
+      <ellipse class="o nf" cx="120" cy="185" rx="16" ry="7"/>
+      <path class="pk o" d="M100 24 C139 24 161 60 161 108 C161 157 140 185 100 185 C60 185 39 157 39 108 C39 60 61 24 100 24 Z"/>
+      <path class="pp" d="M70 36 C52 52 45 78 45 108 C45 134 50 152 60 166 C55 146 54 126 55 106 C56 80 61 56 70 36 Z"/>
+      <path class="pw" d="M100 58 C106 44 134 40 140 62 C146 84 132 100 112 104 C106 105 102 108 100 112 C98 108 94 105 88 104 C68 100 54 84 60 62 C66 40 94 44 100 58 Z"/>
+      <ellipse class="pw" cx="100" cy="146" rx="42" ry="34"/>
+      <path class="ps" d="M62 160 C70 174 84 180 100 180 C116 180 130 174 138 160 C126 170 114 173 100 173 C86 173 74 170 62 160 Z"/>
+      <path class="ln" d="M98 26 C93 14 103 8 109 17"/>
+      <g class="m-eyes">
+      <ellipse class="pe" cx="90" cy="72" rx="9" ry="11.5"/>
+      <ellipse class="pe" cx="122" cy="72" rx="9" ry="11.5"/>
+      <circle class="pw" cx="93.2" cy="67.4" r="3.6"/>
+      <circle class="pw" cx="125.2" cy="67.4" r="3.6"/>
+      <circle class="pw" cx="86.6" cy="77.2" r="1.5"/>
+      <circle class="pw" cx="118.6" cy="77.2" r="1.5"/>
+      </g>
+      <path class="lt" d="M110 51 Q120 45 131 50"/>
+      <ellipse class="pc" cx="72" cy="92" rx="7" ry="4.5"/>
+      <ellipse class="pc" cx="134" cy="92" rx="7" ry="4.5"/>
+      <path class="po" d="M89 90 C95 85 109 85 115 90 C112 98 107 103 102 103 C97 103 92 98 89 90 Z"/>
+      <path class="po2" d="M91.5 95 C98 98.5 106 98.5 112.5 95 C110 100 106 103 102 103 C98 103 94 100 91.5 95 Z"/>
+      <path class="o nf" d="M89 90 C95 85 109 85 115 90 C112 98 107 103 102 103 C97 103 92 98 89 90 Z" style="stroke-width:3.5"/>
+      <path class="sc" d="M43 106 C76 120 124 120 157 106 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="sc2" d="M42 115 C76 131 124 131 158 115 L159 122 C124 138 76 138 41 122 Z"/>
+      <path class="o nf" d="M43 106 C76 120 124 120 157 106 L159 122 C124 138 76 138 41 122 Z"/>
+      <g transform="matrix(-1 0 0 1 200 0)">
+      <path class="sc o" d="M64 127 L55 163 L71 166 L77 129 Z"/>
+      <path class="sc2" d="M71 128.5 L65 165 L71 166 L77 129 Z"/>
+      <path class="o nf" d="M64 127 L55 163 L71 166 L77 129 Z"/>
+      <path class="lb" d="M58.5 146 L73.5 149 M57 154 L72 157"/>
+      <path class="sf" d="M57.5 167 L56.5 173 M63 168 L62 174 M68.5 169 L67.5 175"/>
+      <path class="sc o" d="M58 120 C64 113 76 114 80 121 C83 128 76 135 68 134 C60 133 55 126 58 120 Z"/>
+      <path class="sc2" d="M60 129 C64 133 72 135 78 131 C76 134 72 135 68 134 C64 133.5 61.5 131.5 60 129 Z"/>
+      </g>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- ===== Salchi: dachshund, his length is the talk progress ===== -->
+  <symbol id="m-salchi-stretch" viewBox="0 0 300 200" overflow="visible">
+    <g class="m-c m-salchi"><g transform="translate(-8 0)">
+      <path class="bd o" d="M46 112 C26 102 16 78 20 56 C28 58 34 82 54 102 Z"/>
+      <rect class="sh o" x="68" y="134" width="21" height="52" rx="10"/><rect class="bd o" x="38" y="134" width="21" height="52" rx="10"/>
+      <g class="m-front"><rect class="sh o" x="206" y="134" width="21" height="52" rx="10"/><rect class="bd o" x="176" y="134" width="21" height="52" rx="10"/></g>
+      <rect class="bd o" x="26" y="92" width="84" height="62" rx="31"/>
+      <g class="m-front"><rect class="bd o" x="150" y="92" width="86" height="62" rx="31"/></g>
+      <g class="m-mid"><rect class="bd" x="70" y="92" width="120" height="62"/><path class="ln" d="M70 92 H190 M70 154 H190"/></g>
+      <g class="m-front">
+        <g transform="translate(214 100) scale(1.14) translate(-214 -100)">
+          <path class="bd o" d="M206 74 C206 50 224 36 246 38 C264 40 274 52 278 64 L292 74 C299 80 297 94 286 96 L264 100 C252 114 222 114 212 100 C207 92 206 84 206 74 Z"/>
+          <path class="ck" d="M272 101 C271 113 283 115 284 101 Z"/><path class="lt" d="M262 98 Q273 105 286 97"/>
+          <ellipse class="ink" cx="291" cy="80" rx="7.5" ry="6.5"/><circle class="be" cx="293" cy="78" r="2"/>
+          <g class="m-eyes"><ellipse class="ink" cx="250" cy="66" rx="8" ry="10"/><circle class="be" cx="253" cy="62" r="3.2"/></g>
+          <path class="lt" d="M242 50 Q251 45 260 50"/>
+          <path class="sh o" d="M226 50 C210 52 202 72 205 94 C207 110 220 118 229 108 C236 98 236 74 236 58 Z"/>
+        </g>
+        <path class="ac o" d="M196 96 C208 104 222 106 234 102 L238 118 C224 124 206 122 192 112 Z"/>
+        <circle class="ac2 o" cx="212" cy="127" r="7" style="stroke-width:3.5"/>
+      </g>
+    </g></g>
+  </symbol>
+
+  <symbol id="m-salchi-sit" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-salchi">
+      <path class="bd o" d="M146 172 C166 168 178 150 180 128 C172 130 166 150 146 160 Z"/>
+      <path class="bd o" d="M100 96 C132 96 148 130 150 164 C152 184 136 190 100 190 C64 190 48 184 50 164 C52 130 68 96 100 96 Z"/>
+      <ellipse class="be" cx="100" cy="146" rx="22" ry="28"/>
+      <rect class="bd o" x="74" y="146" width="20" height="44" rx="10"/><rect class="bd o" x="106" y="146" width="20" height="44" rx="10"/>
+      <path class="lt" d="M84 184 V190 M116 184 V190"/>
+      <path class="ac o" d="M68 100 C88 112 112 112 132 100 L134 114 C112 126 88 126 66 114 Z"/>
+      <circle class="ac2 o" cx="100" cy="126" r="8" style="stroke-width:3.5"/>
+      <path class="bd o" d="M100 20 C126 20 142 38 142 62 C142 88 124 104 100 104 C76 104 58 88 58 62 C58 38 74 20 100 20 Z"/>
+      <path class="sh o" d="M66 38 C44 40 34 80 40 112 C43 124 58 126 62 114 C66 96 70 72 76 50 Z"/>
+      <path class="sh o" d="M134 38 C156 40 166 80 160 112 C157 124 142 126 138 114 C134 96 130 72 124 50 Z"/>
+      <ellipse class="be o" cx="100" cy="84" rx="22" ry="17"/>
+      <ellipse class="ink" cx="100" cy="74" rx="9" ry="7"/><circle class="be" cx="103" cy="72" r="2.2"/>
+      <path class="lt" d="M92 88 Q100 95 108 88"/>
+      <g class="m-eyes"><ellipse class="ink" cx="82" cy="54" rx="8" ry="10"/><ellipse class="ink" cx="118" cy="54" rx="8" ry="10"/>
+        <circle class="be" cx="85" cy="50" r="3.2"/><circle class="be" cx="121" cy="50" r="3.2"/></g>
+      <path class="lt" d="M74 38 Q82 34 90 38"/><path class="lt" d="M110 38 Q118 34 126 38"/>
+    </g>
+  </symbol>
+
+  <symbol id="m-salchi-sniff" viewBox="0 0 300 200" overflow="visible">
+    <g class="m-c m-salchi"><g transform="translate(-16 0)">
+      <path class="bd o" d="M44 108 C28 94 24 68 32 46 C40 50 40 76 54 100 Z"/>
+      <rect class="sh o" x="68" y="130" width="21" height="56" rx="10"/><rect class="bd o" x="38" y="130" width="21" height="56" rx="10"/>
+      <g class="m-front"><rect class="sh o" x="206" y="134" width="21" height="52" rx="10"/><rect class="bd o" x="176" y="134" width="21" height="52" rx="10"/></g>
+      <rect class="bd o" x="26" y="92" width="84" height="62" rx="31"/>
+      <g class="m-front"><rect class="bd o" x="150" y="92" width="86" height="62" rx="31"/></g>
+      <g class="m-mid"><rect class="bd" x="70" y="92" width="120" height="62"/><path class="ln" d="M70 92 H190 M70 154 H190"/></g>
+      <g class="m-front">
+        <g transform="rotate(48 214 108) translate(214 100) scale(1.14) translate(-214 -100)">
+          <path class="bd o" d="M206 74 C206 50 224 36 246 38 C264 40 274 52 278 64 L292 74 C299 80 297 94 286 96 L264 100 C252 114 222 114 212 100 C207 92 206 84 206 74 Z"/>
+          <ellipse class="ink" cx="291" cy="80" rx="7.5" ry="6.5"/>
+          <g class="m-eyes"><ellipse class="ink" cx="252" cy="70" rx="7" ry="8.5"/><circle class="be" cx="255" cy="67" r="2.8"/></g>
+          <path class="lt" d="M240 58 L262 55"/>
+          <path class="sh o" d="M226 50 C210 52 202 72 205 94 C207 110 220 118 229 108 C236 98 236 74 236 58 Z"/>
+        </g>
+        <path class="ac o" d="M204 88 C214 98 220 112 220 128 L234 126 C234 108 228 92 218 82 Z"/>
+      </g>
+      <g class="m-front">
+        <path class="lt" d="M266 142 Q274 138 272 130 M278 140 Q288 136 286 126"/>
+        <path class="lt" d="M294 178 L286 172 M298 186 L292 192 M314 176 L322 170 M316 186 L322 192"/>
+        <ellipse class="ac2 o" cx="305" cy="181" rx="13" ry="10" style="stroke-width:3.5"/>
+        <path class="lt" d="M305 171 V191"/><circle class="ink" cx="305" cy="169" r="5"/>
+      </g>
+    </g></g>
+  </symbol>
+
+  <!-- ===== Capi: capybara with a fruit on its head, the calm one ===== -->
+  <symbol id="m-capi-calm" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-capi">
+<g class="rim">
+      <path d="M22 136 C18 108 38 90 68 86 C96 82 128 86 144 98 C158 108 162 126 160 144 C158 164 144 174 118 174 L58 174 C34 174 24 160 22 136 Z"/>
+      <rect x="52" y="154" width="22" height="36" rx="10"/><rect x="134" y="154" width="22" height="36" rx="10"/><rect x="32" y="156" width="22" height="34" rx="10"/><rect x="114" y="156" width="22" height="34" rx="10"/>
+      <g transform="translate(0 8)"><ellipse cx="117" cy="54" rx="9" ry="10"/><ellipse cx="131" cy="50" rx="7" ry="8"/><path d="M106 72 C106 58 118 50 136 50 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L132 120 C116 120 106 110 106 96 Z"/><circle cx="142" cy="38" r="13"/><path d="M143 24 C148 15 159 15 161 21 C155 27 148 28 143 24 Z"/></g>
+      </g>
+      <rect class="cf2 o" x="52" y="154" width="22" height="36" rx="10"/><rect class="cf2 o" x="134" y="154" width="22" height="36" rx="10"/>
+      <rect class="cf o" x="32" y="156" width="22" height="34" rx="10"/><rect class="cf o" x="114" y="156" width="22" height="34" rx="10"/>
+      <path class="cf" d="M22 136 C18 108 38 90 68 86 C96 82 128 86 144 98 C158 108 162 126 160 144 C158 164 144 174 118 174 L58 174 C34 174 24 160 22 136 Z"/>
+      <path class="cf3" d="M40 108 C52 96 72 92 96 92 C114 92 128 94 138 100 C120 98 98 98 80 100 C62 102 50 104 40 108 Z"/>
+      <path class="cf2" d="M27 150 C33 164 45 170 62 170 L118 170 C140 170 152 162 157 148 C148 158 136 162 118 162 L62 162 C46 162 34 158 27 150 Z"/>
+      <path class="o nf" d="M22 136 C18 108 38 90 68 86 C96 82 128 86 144 98 C158 108 162 126 160 144 C158 164 144 174 118 174 L58 174 C34 174 24 160 22 136 Z"/>
+      <path class="fl" d="M52 118 q8 -6 16 -2 M40 136 q8 -6 16 -2 M74 130 q8 -6 16 -2"/>
+      <g transform="translate(0 8)">
+      <ellipse class="cf2 o" cx="131" cy="50" rx="7" ry="8"/>
+      <ellipse class="cf o" cx="117" cy="54" rx="9" ry="10"/><ellipse class="cin" cx="117" cy="52" rx="4.5" ry="5"/>
+      <path class="cf" d="M106 72 C106 58 118 50 136 50 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L132 120 C116 120 106 110 106 96 Z"/>
+      <path class="cf3" d="M168 51 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L162 118.6 C167 100 166 68 168 51 Z"/>
+      <path class="cf2" d="M109 104 C115 115 124 119 136 119 L176 117.5 C185 117 191 113 195 107 C185 111 176 112 164 112 L136 113 C124 113 116 110 109 104 Z"/>
+      <path class="o nf" d="M106 72 C106 58 118 50 136 50 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L132 120 C116 120 106 110 106 96 Z"/>
+      <ellipse class="ce" cx="184.5" cy="68" rx="2.6" ry="3.8" transform="rotate(-18 184.5 68)"/>
+      <ellipse class="ce" cx="193" cy="70" rx="2.2" ry="3.4" transform="rotate(-18 193 70)"/>
+      <ellipse class="pc" cx="162" cy="96" rx="7.5" ry="4.5"/>
+      <path class="ce" d="M141 72 A7 5 0 0 0 155 72 Z"/><path class="ln" d="M139 71.5 H157" style="stroke-width:4"/>
+      <path class="lt" d="M179 103 Q186 108 193 102"/>
+      <path class="ln" d="M142 25 V21"/>
+      <circle class="fr" cx="142" cy="38" r="13"/>
+      <path class="fr2" d="M130 42 C134 50 150 50 154 42 C152 49 147 51 142 51 C137 51 132 49 130 42 Z"/>
+      <circle class="o nf" cx="142" cy="38" r="13"/>
+      <circle class="hl" cx="137" cy="33" r="2.6"/>
+      <path class="lf o" d="M143 24 C148 15 159 15 161 21 C155 27 148 28 143 24 Z" style="stroke-width:3.5"/>
+      </g>
+    </g>
+  </symbol>
+
+  <symbol id="m-capi-ask" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-capi">
+      <text class="q" x="62" y="72" transform="rotate(-12 62 52)">?</text>
+<g class="rim">
+      <path d="M22 136 C18 108 38 90 68 86 C96 82 128 86 144 98 C158 108 162 126 160 144 C158 164 144 174 118 174 L58 174 C34 174 24 160 22 136 Z"/>
+      <rect x="52" y="154" width="22" height="36" rx="10"/><rect x="134" y="154" width="22" height="36" rx="10"/><rect x="32" y="156" width="22" height="34" rx="10"/><rect x="114" y="156" width="22" height="34" rx="10"/>
+      <g transform="translate(0 8) rotate(-10 132 112)"><ellipse cx="117" cy="54" rx="9" ry="10"/><ellipse cx="131" cy="50" rx="7" ry="8"/><path d="M106 72 C106 58 118 50 136 50 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L132 120 C116 120 106 110 106 96 Z"/><circle cx="142" cy="38" r="13"/><path d="M143 24 C148 15 159 15 161 21 C155 27 148 28 143 24 Z"/></g>
+      </g>
+      <rect class="cf2 o" x="52" y="154" width="22" height="36" rx="10"/><rect class="cf2 o" x="134" y="154" width="22" height="36" rx="10"/>
+      <rect class="cf o" x="32" y="156" width="22" height="34" rx="10"/><rect class="cf o" x="114" y="156" width="22" height="34" rx="10"/>
+      <path class="cf" d="M22 136 C18 108 38 90 68 86 C96 82 128 86 144 98 C158 108 162 126 160 144 C158 164 144 174 118 174 L58 174 C34 174 24 160 22 136 Z"/>
+      <path class="cf3" d="M40 108 C52 96 72 92 96 92 C114 92 128 94 138 100 C120 98 98 98 80 100 C62 102 50 104 40 108 Z"/>
+      <path class="cf2" d="M27 150 C33 164 45 170 62 170 L118 170 C140 170 152 162 157 148 C148 158 136 162 118 162 L62 162 C46 162 34 158 27 150 Z"/>
+      <path class="o nf" d="M22 136 C18 108 38 90 68 86 C96 82 128 86 144 98 C158 108 162 126 160 144 C158 164 144 174 118 174 L58 174 C34 174 24 160 22 136 Z"/>
+      <path class="fl" d="M52 118 q8 -6 16 -2 M40 136 q8 -6 16 -2 M74 130 q8 -6 16 -2"/>
+      <g transform="translate(0 8) rotate(-10 132 112)">
+      <ellipse class="cf2 o" cx="131" cy="50" rx="7" ry="8"/>
+      <ellipse class="cf o" cx="117" cy="54" rx="9" ry="10"/><ellipse class="cin" cx="117" cy="52" rx="4.5" ry="5"/>
+      <path class="cf" d="M106 72 C106 58 118 50 136 50 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L132 120 C116 120 106 110 106 96 Z"/>
+      <path class="cf3" d="M168 51 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L162 118.6 C167 100 166 68 168 51 Z"/>
+      <path class="cf2" d="M109 104 C115 115 124 119 136 119 L176 117.5 C185 117 191 113 195 107 C185 111 176 112 164 112 L136 113 C124 113 116 110 109 104 Z"/>
+      <path class="o nf" d="M106 72 C106 58 118 50 136 50 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L132 120 C116 120 106 110 106 96 Z"/>
+      <ellipse class="ce" cx="184.5" cy="68" rx="2.6" ry="3.8" transform="rotate(-18 184.5 68)"/>
+      <ellipse class="ce" cx="193" cy="70" rx="2.2" ry="3.4" transform="rotate(-18 193 70)"/>
+      <ellipse class="pc" cx="162" cy="96" rx="7.5" ry="4.5"/>
+      <g class="m-eyes"><ellipse class="ce" cx="148" cy="72" rx="5.5" ry="6.5"/><circle class="hl" cx="150" cy="69.5" r="2.1"/></g>
+      <path class="lt" d="M140 60 Q148 55 156 59"/>
+      <path class="lt" d="M180 105 Q185 101.5 191 104.5"/>
+      <path class="ln" d="M142 25 V21"/>
+      <circle class="fr" cx="142" cy="38" r="13"/>
+      <path class="fr2" d="M130 42 C134 50 150 50 154 42 C152 49 147 51 142 51 C137 51 132 49 130 42 Z"/>
+      <circle class="o nf" cx="142" cy="38" r="13"/>
+      <circle class="hl" cx="137" cy="33" r="2.6"/>
+      <path class="lf o" d="M143 24 C148 15 159 15 161 21 C155 27 148 28 143 24 Z" style="stroke-width:3.5"/>
+      </g>
+    </g>
+  </symbol>
+
+  <symbol id="m-capi-recap" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-capi">
+<g class="rim">
+      <path d="M22 136 C18 108 38 90 68 86 C96 82 128 86 144 98 C158 108 162 126 160 144 C158 164 144 174 118 174 L58 174 C34 174 24 160 22 136 Z"/>
+      <rect x="52" y="154" width="22" height="36" rx="10"/><rect x="134" y="154" width="22" height="36" rx="10"/><rect x="32" y="156" width="22" height="34" rx="10"/><rect x="114" y="156" width="22" height="34" rx="10"/>
+      <g transform="translate(0 8)"><ellipse cx="117" cy="54" rx="9" ry="10"/><ellipse cx="131" cy="50" rx="7" ry="8"/><path d="M106 72 C106 58 118 50 136 50 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L132 120 C116 120 106 110 106 96 Z"/><circle cx="142" cy="38" r="13"/><path d="M143 24 C148 15 159 15 161 21 C155 27 148 28 143 24 Z"/></g>
+      <g transform="rotate(7 160 156)"><rect x="132" y="122" width="58" height="66" rx="6"/><rect x="149" y="116" width="24" height="12" rx="4"/></g>
+      <ellipse cx="136" cy="152" rx="10" ry="8.5"/>
+      </g>
+      <rect class="cf2 o" x="52" y="154" width="22" height="36" rx="10"/><rect class="cf2 o" x="134" y="154" width="22" height="36" rx="10"/>
+      <rect class="cf o" x="32" y="156" width="22" height="34" rx="10"/><rect class="cf o" x="114" y="156" width="22" height="34" rx="10"/>
+      <path class="cf" d="M22 136 C18 108 38 90 68 86 C96 82 128 86 144 98 C158 108 162 126 160 144 C158 164 144 174 118 174 L58 174 C34 174 24 160 22 136 Z"/>
+      <path class="cf3" d="M40 108 C52 96 72 92 96 92 C114 92 128 94 138 100 C120 98 98 98 80 100 C62 102 50 104 40 108 Z"/>
+      <path class="cf2" d="M27 150 C33 164 45 170 62 170 L118 170 C140 170 152 162 157 148 C148 158 136 162 118 162 L62 162 C46 162 34 158 27 150 Z"/>
+      <path class="o nf" d="M22 136 C18 108 38 90 68 86 C96 82 128 86 144 98 C158 108 162 126 160 144 C158 164 144 174 118 174 L58 174 C34 174 24 160 22 136 Z"/>
+      <path class="fl" d="M52 118 q8 -6 16 -2 M40 136 q8 -6 16 -2 M74 130 q8 -6 16 -2"/>
+      <g transform="translate(0 8)">
+      <ellipse class="cf2 o" cx="131" cy="50" rx="7" ry="8"/>
+      <ellipse class="cf o" cx="117" cy="54" rx="9" ry="10"/><ellipse class="cin" cx="117" cy="52" rx="4.5" ry="5"/>
+      <path class="cf" d="M106 72 C106 58 118 50 136 50 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L132 120 C116 120 106 110 106 96 Z"/>
+      <path class="cf3" d="M168 51 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L162 118.6 C167 100 166 68 168 51 Z"/>
+      <path class="cf2" d="M109 104 C115 115 124 119 136 119 L176 117.5 C185 117 191 113 195 107 C185 111 176 112 164 112 L136 113 C124 113 116 110 109 104 Z"/>
+      <path class="o nf" d="M106 72 C106 58 118 50 136 50 L176 51 C190 52 198 62 198 76 L198 98 C198 110 190 118 176 118 L132 120 C116 120 106 110 106 96 Z"/>
+      <ellipse class="ce" cx="184.5" cy="68" rx="2.6" ry="3.8" transform="rotate(-18 184.5 68)"/>
+      <ellipse class="ce" cx="193" cy="70" rx="2.2" ry="3.4" transform="rotate(-18 193 70)"/>
+      <ellipse class="pc" cx="162" cy="96" rx="7.5" ry="4.5"/>
+      <g class="m-eyes"><ellipse class="ce" cx="148" cy="72" rx="5.5" ry="6.5"/><circle class="hl" cx="150" cy="69.5" r="2.1"/></g>
+      <path class="lt" d="M140 61 Q148 57 156 60"/>
+      <path class="lt" d="M179 103 Q186 108 193 102"/>
+      <path class="ln" d="M142 25 V21"/>
+      <circle class="fr" cx="142" cy="38" r="13"/>
+      <path class="fr2" d="M130 42 C134 50 150 50 154 42 C152 49 147 51 142 51 C137 51 132 49 130 42 Z"/>
+      <circle class="o nf" cx="142" cy="38" r="13"/>
+      <circle class="hl" cx="137" cy="33" r="2.6"/>
+      <path class="lf o" d="M143 24 C148 15 159 15 161 21 C155 27 148 28 143 24 Z" style="stroke-width:3.5"/>
+      </g>
+      <g transform="rotate(7 160 156)">
+      <rect class="be o" x="132" y="122" width="58" height="66" rx="6"/>
+      <rect class="ac2 o" x="149" y="116" width="24" height="12" rx="4" style="stroke-width:3.5"/>
+      <path class="ck2" d="M148 141 L153 146 L162 136 M148 163 L153 168 L162 158"/>
+      <path class="lt" d="M168 142 H184 M168 164 H180"/>
+      </g>
+      <ellipse class="cf o" cx="136" cy="152" rx="10" ry="8.5" style="stroke-width:4.5"/>
+      <path class="fl" d="M133 148 V154 M139 147.5 V154"/>
+    </g>
+  </symbol>
+
+  <!-- ===== Lechu: owl with round glasses, definitions and facts ===== -->
+  <symbol id="m-lechu-define" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-lechu">
+      <g class="rim"><path d="M68 58 C60 48 52 36 46 22 C56 26 62 30 66 34 C66 28 68 24 72 18 C78 30 84 38 92 44 Z M132 58 C140 48 148 36 154 22 C144 26 138 30 134 34 C134 28 132 24 128 18 C122 30 116 38 108 44 Z"/><path d="M100 36 C142 36 164 68 164 110 C164 156 138 184 100 184 C62 184 36 156 36 110 C36 68 58 36 100 36 Z"/><path d="M40 106 C26 124 28 152 50 168 C62 162 68 148 66 134 C62 122 52 112 40 106 Z"/><path d="M160 106 C174 124 172 152 150 168 C138 162 132 148 134 134 C138 122 148 112 160 106 Z"/><ellipse cx="82" cy="186" rx="12" ry="6"/><ellipse cx="118" cy="186" rx="12" ry="6"/></g><ellipse class="lo" cx="82" cy="186" rx="12" ry="6"/><path class="lo2" d="M70.5 187 A11.5 4.5 0 0 0 93.5 187 Z"/><ellipse class="o nf" cx="82" cy="186" rx="12" ry="6"/><ellipse class="lo" cx="118" cy="186" rx="12" ry="6"/><path class="lo2" d="M106.5 187 A11.5 4.5 0 0 0 129.5 187 Z"/><ellipse class="o nf" cx="118" cy="186" rx="12" ry="6"/><path class="lk o" d="M68 58 C60 48 52 36 46 22 C56 26 62 30 66 34 C66 28 68 24 72 18 C78 30 84 38 92 44 Z M132 58 C140 48 148 36 154 22 C144 26 138 30 134 34 C134 28 132 24 128 18 C122 30 116 38 108 44 Z"/><path class="lk o" d="M100 36 C142 36 164 68 164 110 C164 156 138 184 100 184 C62 184 36 156 36 110 C36 68 58 36 100 36 Z"/><path class="ld" d="M134 52 C154 68 162 92 162 116 C162 148 146 172 120 182 C140 164 150 140 150 114 C150 90 144 70 134 52 Z"/><path class="lf" d="M100 62 C86 50 54 54 52 84 C50 106 70 114 86 110 C93 108 98 104 100 100 C102 104 107 108 114 110 C130 114 150 106 148 84 C146 54 114 50 100 62 Z"/><ellipse class="lc" cx="60" cy="108" rx="7" ry="4.2"/><ellipse class="lc" cx="140" cy="108" rx="7" ry="4.2"/><g class="m-eyes"><circle class="le" cx="79" cy="89" r="9.5"/><circle class="lw" cx="82.4" cy="85.2" r="3.6"/><circle class="lw" cx="76" cy="93" r="1.5"/><circle class="le" cx="123" cy="89" r="9.5"/><circle class="lw" cx="126.4" cy="85.2" r="3.6"/><circle class="lw" cx="120" cy="93" r="1.5"/></g><circle class="ln" cx="78" cy="85" r="20"/><circle class="ln" cx="122" cy="85" r="20"/><path class="ln" d="M96 82 Q100 76 104 82 M58 82 L48 78 M142 82 L152 78"/><path class="lg" d="M66 74 Q72 68 80 68 M110 74 Q116 68 124 68"/><path class="lt" d="M64 58 Q76 52 88 58 M112 58 Q124 52 136 58"/><path class="lo o" d="M93 106 L107 106 L100 118 Z" style="stroke-width:3.5"/><path class="ac o" d="M48 128 L100 136 L152 128 L152 176 L100 184 L48 176 Z" style="stroke-width:4"/><path class="lp o" d="M54 130 L100 138 L100 178 L54 170 Z M146 130 L100 138 L100 178 L146 170 Z" style="stroke-width:3.5"/><path class="lt" d="M66 144 L92 149 M66 155 L92 160 M108 149 L134 144 M108 160 L128 156"/><path class="lk2 o" d="M40 106 C26 124 28 152 50 168 C62 162 68 148 66 134 C62 122 52 112 40 106 Z"/><path class="lk2 o" d="M160 106 C174 124 172 152 150 168 C138 162 132 148 134 134 C138 122 148 112 160 106 Z"/>
+    </g>
+  </symbol>
+
+  <symbol id="m-lechu-point" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-lechu">
+      <g class="rim"><path d="M68 58 C60 48 52 36 46 22 C56 26 62 30 66 34 C66 28 68 24 72 18 C78 30 84 38 92 44 Z M132 58 C140 48 148 36 154 22 C144 26 138 30 134 34 C134 28 132 24 128 18 C122 30 116 38 108 44 Z"/><path d="M100 36 C142 36 164 68 164 110 C164 156 138 184 100 184 C62 184 36 156 36 110 C36 68 58 36 100 36 Z"/><path d="M40 106 C26 124 28 152 46 170 C58 160 62 140 58 122 C54 114 48 108 40 106 Z"/><ellipse cx="82" cy="186" rx="12" ry="6"/><ellipse cx="118" cy="186" rx="12" ry="6"/></g><g class="m-arm" style="--ox:150px;--oy:124px"><path class="rim" d="M144 116 C162 104 180 92 196 86 C199 92 195 98 186 103 C193 105 191 111 183 114 C172 120 162 128 154 140 Z"/><path class="lk2 o" d="M144 116 C162 104 180 92 196 86 C199 92 195 98 186 103 C193 105 191 111 183 114 C172 120 162 128 154 140 Z"/></g><ellipse class="lo" cx="82" cy="186" rx="12" ry="6"/><path class="lo2" d="M70.5 187 A11.5 4.5 0 0 0 93.5 187 Z"/><ellipse class="o nf" cx="82" cy="186" rx="12" ry="6"/><ellipse class="lo" cx="118" cy="186" rx="12" ry="6"/><path class="lo2" d="M106.5 187 A11.5 4.5 0 0 0 129.5 187 Z"/><ellipse class="o nf" cx="118" cy="186" rx="12" ry="6"/><path class="lk o" d="M68 58 C60 48 52 36 46 22 C56 26 62 30 66 34 C66 28 68 24 72 18 C78 30 84 38 92 44 Z M132 58 C140 48 148 36 154 22 C144 26 138 30 134 34 C134 28 132 24 128 18 C122 30 116 38 108 44 Z"/><path class="lk o" d="M100 36 C142 36 164 68 164 110 C164 156 138 184 100 184 C62 184 36 156 36 110 C36 68 58 36 100 36 Z"/><path class="ld" d="M134 52 C154 68 162 92 162 116 C162 148 146 172 120 182 C140 164 150 140 150 114 C150 90 144 70 134 52 Z"/><path class="lf" d="M100 62 C86 50 54 54 52 84 C50 106 70 114 86 110 C93 108 98 104 100 100 C102 104 107 108 114 110 C130 114 150 106 148 84 C146 54 114 50 100 62 Z"/><ellipse class="lc" cx="60" cy="108" rx="7" ry="4.2"/><ellipse class="lc" cx="140" cy="108" rx="7" ry="4.2"/><g class="m-eyes"><circle class="le" cx="82" cy="85" r="9.5"/><circle class="lw" cx="85.4" cy="81.2" r="3.6"/><circle class="lw" cx="79" cy="89" r="1.5"/><circle class="le" cx="126" cy="85" r="9.5"/><circle class="lw" cx="129.4" cy="81.2" r="3.6"/><circle class="lw" cx="123" cy="89" r="1.5"/></g><circle class="ln" cx="78" cy="85" r="20"/><circle class="ln" cx="122" cy="85" r="20"/><path class="ln" d="M96 82 Q100 76 104 82 M58 82 L48 78 M142 82 L152 78"/><path class="lg" d="M66 74 Q72 68 80 68 M110 74 Q116 68 124 68"/><path class="lt" d="M64 56 Q76 52 88 58 M112 56 Q124 48 136 54"/><ellipse class="lw" cx="100" cy="150" rx="34" ry="28"/><path class="lv" d="M84 138 q6 6 12 0 M104 138 q6 6 12 0 M94 152 q6 6 12 0 M84 166 q6 6 12 0 M104 166 q6 6 12 0"/><path class="lo o" d="M93 106 L107 106 L100 118 Z" style="stroke-width:3.5"/><path class="ac o" d="M100 130 L85 122 L85 138 Z M100 130 L115 122 L115 138 Z" style="stroke-width:3.5"/><circle class="ac o" cx="100" cy="130" r="4.5" style="stroke-width:3.5"/><path class="lk2 o" d="M40 106 C26 124 28 152 46 170 C58 160 62 140 58 122 C54 114 48 108 40 106 Z"/>
+    </g>
+  </symbol>
+
+  <symbol id="m-lechu-wow" viewBox="0 0 200 200" overflow="visible">
+    <g class="m-c m-lechu">
+      <g class="rim"><path d="M50 128 C34 122 18 106 10 82 C18 81 24 84 30 88 C28 80 28 74 30 66 C42 78 54 96 62 110 Z"/><path d="M150 128 C166 122 182 106 190 82 C182 81 176 84 170 88 C172 80 172 74 170 66 C158 78 146 96 138 110 Z"/><path d="M68 58 C60 48 52 36 46 22 C56 26 62 30 66 34 C66 28 68 24 72 18 C78 30 84 38 92 44 Z M132 58 C140 48 148 36 154 22 C144 26 138 30 134 34 C134 28 132 24 128 18 C122 30 116 38 108 44 Z"/><path d="M100 36 C142 36 164 68 164 110 C164 156 138 184 100 184 C62 184 36 156 36 110 C36 68 58 36 100 36 Z"/><ellipse cx="82" cy="186" rx="12" ry="6"/><ellipse cx="118" cy="186" rx="12" ry="6"/></g><path class="lk2 o" d="M50 128 C34 122 18 106 10 82 C18 81 24 84 30 88 C28 80 28 74 30 66 C42 78 54 96 62 110 Z"/><path class="lk2 o" d="M150 128 C166 122 182 106 190 82 C182 81 176 84 170 88 C172 80 172 74 170 66 C158 78 146 96 138 110 Z"/><ellipse class="lo" cx="82" cy="186" rx="12" ry="6"/><path class="lo2" d="M70.5 187 A11.5 4.5 0 0 0 93.5 187 Z"/><ellipse class="o nf" cx="82" cy="186" rx="12" ry="6"/><ellipse class="lo" cx="118" cy="186" rx="12" ry="6"/><path class="lo2" d="M106.5 187 A11.5 4.5 0 0 0 129.5 187 Z"/><ellipse class="o nf" cx="118" cy="186" rx="12" ry="6"/><path class="lk o" d="M68 58 C60 48 52 36 46 22 C56 26 62 30 66 34 C66 28 68 24 72 18 C78 30 84 38 92 44 Z M132 58 C140 48 148 36 154 22 C144 26 138 30 134 34 C134 28 132 24 128 18 C122 30 116 38 108 44 Z"/><path class="lk o" d="M100 36 C142 36 164 68 164 110 C164 156 138 184 100 184 C62 184 36 156 36 110 C36 68 58 36 100 36 Z"/><path class="ld" d="M134 52 C154 68 162 92 162 116 C162 148 146 172 120 182 C140 164 150 140 150 114 C150 90 144 70 134 52 Z"/><path class="lf" d="M100 62 C86 50 54 54 52 84 C50 106 70 114 86 110 C93 108 98 104 100 100 C102 104 107 108 114 110 C130 114 150 106 148 84 C146 54 114 50 100 62 Z"/><ellipse class="lc" cx="60" cy="108" rx="7" ry="4.2"/><ellipse class="lc" cx="140" cy="108" rx="7" ry="4.2"/><circle class="le" cx="78" cy="85" r="6.5"/><circle class="le" cx="122" cy="85" r="6.5"/><circle class="lw" cx="80.5" cy="82.5" r="2.2"/><circle class="lw" cx="124.5" cy="82.5" r="2.2"/><circle class="ln" cx="78" cy="85" r="20"/><circle class="ln" cx="122" cy="85" r="20"/><path class="ln" d="M96 82 Q100 76 104 82 M58 82 L48 78 M142 82 L152 78"/><path class="lg" d="M66 74 Q72 68 80 68 M110 74 Q116 68 124 68"/><path class="lt" d="M64 52 Q76 44 88 50 M112 50 Q124 44 136 52"/><ellipse class="lw" cx="100" cy="150" rx="34" ry="28"/><path class="lv" d="M84 138 q6 6 12 0 M104 138 q6 6 12 0 M94 152 q6 6 12 0 M84 166 q6 6 12 0 M104 166 q6 6 12 0"/><path class="lo o" d="M93 104 L107 104 L100 111 Z" style="stroke-width:3.5"/><path class="lo2 o" d="M95 114 L105 114 L100 122 Z" style="stroke-width:3.5"/><path class="ac o" d="M100 131 L85 123 L85 139 Z M100 131 L115 123 L115 139 Z" style="stroke-width:3.5"/><circle class="ac o" cx="100" cy="131" r="4.5" style="stroke-width:3.5"/><path class="ac o" d="M22 18 L25 28 L35 31 L25 34 L22 44 L19 34 L9 31 L19 28 Z" style="stroke-width:3"/><path class="ac o" d="M184 146 L186 154 L194 156 L186 158 L184 166 L182 158 L174 156 L182 154 Z" style="stroke-width:3"/><path class="la" d="M100 6 V18 M78 12 L82 22 M122 12 L118 22"/>
+    </g>
+  </symbol>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/></symbol>
+  <symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect height="4" rx="1" ry="1" width="8" x="8" y="2"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+</svg>
+<div id="stage">
+<section class="slide alt cover has-mascot active" id="portada">
+  <p class="kicker">Simulación · Unidad 2 · AA 2</p>
+  <h1 class="title xl">Esperanza y varianza en sistemas simulados</h1>
+  <p class="lead">Defensa individual · Alejandro Padilla</p>
+  <svg class="mascot in" viewBox="0 0 200 200" role="img" aria-label="Pingo saluda"><use href="#m-pingo-cheer"/></svg>
+  <p class="mascot-say">¡Hola, ingeniero!</p>
+  <aside class="notes">(0:30) Presentarse con el rostro visible; ensayo grupal, defensa individual.</aside>
+  <div class="foot"><span>SIMULACIÓN · AA2</span><span class="page">01</span><i class="bar"></i></div>
+</section>
+<section class="slide center figure-full has-mascot" id="pregunta">
+  <p class="kicker">Pregunta</p>
+  <h1 class="title sm">¿Dos ventanillas con la misma media son iguales?</h1>
+  <p class="lead">Colores de toda la charla: <b class="cA">azul = A</b> · <b class="cB">rojo = B</b> · <b class="cG">verde = mejor resultado</b></p>
+  <figure>
+    <svg viewBox="0 0 1280 430" role="img" aria-label="Ventanilla A: 20 tiempos de ejemplo juntos entre 8 y 12 minutos; ventanilla B: 20 tiempos dispersos entre 2 y 18 minutos; ambas con promedio de 10 minutos" fill="none">
+      <g stroke="currentColor" stroke-width="4" stroke-dasharray="14 12"><line x1="790" y1="56" x2="790" y2="335"/></g>
+      <g fill="currentColor"><text x="790" y="40" font-size="38" text-anchor="middle">promedio = 10 min</text></g>
+      <rect x="10" y="80" width="280" height="92" fill="#FFFFFF" stroke="currentColor" class="cA"/>
+      <rect x="10" y="220" width="280" height="92" fill="#FFFFFF" stroke="currentColor" class="cB"/>
+      <g fill="currentColor"><text x="150" y="140" font-size="40" text-anchor="middle" class="cA">Ventanilla A</text><text x="150" y="280" font-size="40" text-anchor="middle" class="cB">Ventanilla B</text></g>
+      <g class="cA" fill="currentColor"><circle cx="768" cy="107" r="13"/><circle cx="722" cy="135" r="13"/><circle cx="840" cy="121" r="13"/><circle cx="794" cy="145" r="13"/><circle cx="704" cy="113" r="13"/><circle cx="866" cy="131" r="13"/><circle cx="750" cy="103" r="13"/><circle cx="812" cy="139" r="13"/><circle cx="732" cy="125" r="13"/><circle cx="848" cy="117" r="13"/><circle cx="786" cy="143" r="13"/><circle cx="714" cy="109" r="13"/><circle cx="830" cy="133" r="13"/><circle cx="758" cy="123" r="13"/><circle cx="876" cy="147" r="13"/><circle cx="804" cy="115" r="13"/><circle cx="740" cy="129" r="13"/><circle cx="858" cy="105" r="13"/><circle cx="776" cy="137" r="13"/><circle cx="822" cy="119" r="13"/></g>
+      <g class="cB" fill="currentColor"><circle cx="700" cy="247" r="13"/><circle cx="520" cy="275" r="13"/><circle cx="988" cy="261" r="13"/><circle cx="808" cy="285" r="13"/><circle cx="448" cy="253" r="13"/><circle cx="1096" cy="271" r="13"/><circle cx="628" cy="243" r="13"/><circle cx="880" cy="279" r="13"/><circle cx="556" cy="265" r="13"/><circle cx="1024" cy="257" r="13"/><circle cx="772" cy="283" r="13"/><circle cx="484" cy="249" r="13"/><circle cx="952" cy="273" r="13"/><circle cx="664" cy="263" r="13"/><circle cx="1132" cy="287" r="13"/><circle cx="844" cy="255" r="13"/><circle cx="592" cy="269" r="13"/><circle cx="1060" cy="245" r="13"/><circle cx="736" cy="277" r="13"/><circle cx="916" cy="259" r="13"/></g>
+      <g stroke="currentColor" stroke-width="4"><line x1="340" y1="345" x2="1240" y2="345"/><line x1="340" y1="345" x2="340" y2="372"/><line x1="385" y1="345" x2="385" y2="358"/><line x1="430" y1="345" x2="430" y2="358"/><line x1="475" y1="345" x2="475" y2="358"/><line x1="520" y1="345" x2="520" y2="358"/><line x1="565" y1="345" x2="565" y2="372"/><line x1="610" y1="345" x2="610" y2="358"/><line x1="655" y1="345" x2="655" y2="358"/><line x1="700" y1="345" x2="700" y2="358"/><line x1="745" y1="345" x2="745" y2="358"/><line x1="790" y1="345" x2="790" y2="372"/><line x1="835" y1="345" x2="835" y2="358"/><line x1="880" y1="345" x2="880" y2="358"/><line x1="925" y1="345" x2="925" y2="358"/><line x1="970" y1="345" x2="970" y2="358"/><line x1="1015" y1="345" x2="1015" y2="372"/><line x1="1060" y1="345" x2="1060" y2="358"/><line x1="1105" y1="345" x2="1105" y2="358"/><line x1="1150" y1="345" x2="1150" y2="358"/><line x1="1195" y1="345" x2="1195" y2="358"/><line x1="1240" y1="345" x2="1240" y2="372"/></g>
+      <g fill="currentColor"><text x="340" y="410" font-size="34" text-anchor="middle">0</text><text x="565" y="410" font-size="34" text-anchor="middle">5</text><text x="790" y="410" font-size="34" text-anchor="middle">10</text><text x="1015" y="410" font-size="34" text-anchor="middle">15</text><text x="1240" y="410" font-size="34" text-anchor="middle">20</text><text x="150" y="410" font-size="30" text-anchor="middle">minutos de atención</text></g>
+    </svg>
+  </figure>
+  <svg class="mascot in" viewBox="0 0 200 200" role="img" aria-label="Pingo pregunta"><use href="#m-pingo-ask"/></svg>
+  <p class="mascot-say">¿Son iguales?</p>
+  <aside class="notes">(0:45) Los 20 puntos por ventanilla son ilustrativos (promedio exacto 10). Law [4]: una sola corrida no es la verdad del modelo; las salidas son variables aleatorias con su propia varianza.</aside>
+  <div class="foot"><span>SIMULACIÓN · AA2</span><span class="page">02</span><i class="bar"></i></div>
+</section>
+<section class="slide center figure-full" id="conceptos">
+  <p class="kicker">Conceptos · ensayo, sección II</p>
+  <h1 class="title sm">Tres preguntas: centro, dispersión y confianza</h1>
+  <figure>
+    <svg viewBox="0 0 1540 510" role="img" aria-label="Tres preguntas: centro (esperanza), dispersión (varianza) y seguridad del promedio (intervalo de confianza)" fill="none">
+      <g fill="currentColor"><text x="250" y="44" font-size="42" text-anchor="middle">¿Dónde está</text><text x="250" y="94" font-size="42" text-anchor="middle">el centro?</text><text x="250" y="400" font-size="46" text-anchor="middle">Esperanza E[X]</text><g opacity=".8"><text x="250" y="452" font-size="34" text-anchor="middle">promedio a largo plazo</text><text x="250" y="498" font-size="34" text-anchor="middle">(no todos esperan 10 min)</text></g></g><g stroke="currentColor" stroke-width="4" opacity=".55"><circle cx="250" cy="225" r="100"/><circle cx="250" cy="225" r="66"/><circle cx="250" cy="225" r="33"/></g><g fill="currentColor" opacity=".55"><circle cx="204" cy="205" r="9"/><circle cx="280" cy="263" r="9"/><circle cx="308" cy="181" r="9"/><circle cx="230" cy="287" r="9"/><circle cx="180" cy="255" r="9"/><circle cx="262" cy="155" r="9"/><circle cx="330" cy="241" r="9"/><circle cx="210" cy="165" r="9"/></g><circle cx="250" cy="225" r="16" fill="currentColor"/>
+      <g fill="currentColor"><text x="780" y="44" font-size="42" text-anchor="middle">¿Qué tan</text><text x="780" y="94" font-size="42" text-anchor="middle">dispersos?</text><text x="780" y="400" font-size="46" text-anchor="middle">Varianza Var(X)</text><g opacity=".8"><text x="780" y="452" font-size="34" text-anchor="middle">cuánto se alejan</text><text x="780" y="498" font-size="34" text-anchor="middle">los valores de la media</text></g></g><g stroke="currentColor" stroke-width="4" stroke-dasharray="12 10"><line x1="780" y1="140" x2="780" y2="320"/></g><g fill="currentColor"><text x="560" y="198" font-size="40" text-anchor="middle" class="cA">A</text><text x="560" y="288" font-size="40" text-anchor="middle" class="cB">B</text></g><g class="cA" fill="currentColor"><circle cx="732" cy="176" r="11"/><circle cx="750" cy="185" r="11"/><circle cx="766" cy="194" r="11"/><circle cx="780" cy="176" r="11"/><circle cx="792" cy="185" r="11"/><circle cx="806" cy="194" r="11"/><circle cx="824" cy="176" r="11"/><circle cx="742" cy="185" r="11"/><circle cx="814" cy="194" r="11"/><circle cx="786" cy="176" r="11"/></g><g class="cB" fill="currentColor"><circle cx="600" cy="266" r="11"/><circle cx="650" cy="275" r="11"/><circle cx="694" cy="284" r="11"/><circle cx="740" cy="266" r="11"/><circle cx="780" cy="275" r="11"/><circle cx="820" cy="284" r="11"/><circle cx="870" cy="266" r="11"/><circle cx="918" cy="275" r="11"/><circle cx="966" cy="284" r="11"/><circle cx="990" cy="266" r="11"/></g>
+      <g fill="currentColor"><text x="1300" y="44" font-size="42" text-anchor="middle">¿Qué tan seguro</text><text x="1300" y="94" font-size="42" text-anchor="middle">es mi promedio?</text><text x="1300" y="400" font-size="46" text-anchor="middle">Intervalo x̄ ± t · s/√n</text><g opacity=".8"><text x="1300" y="452" font-size="34" text-anchor="middle">más réplicas → más angosto</text><text x="1300" y="498" font-size="34" text-anchor="middle">×4 réplicas = mitad de ancho</text></g></g><g fill="currentColor"><text x="1090" y="197" font-size="40" text-anchor="middle">n</text><text x="1090" y="287" font-size="40" text-anchor="middle" class="cG">4n</text></g><g class="" stroke="currentColor" stroke-width="10" stroke-linecap="round"><line x1="1160" y1="185" x2="1500" y2="185"/><line x1="1160" y1="159" x2="1160" y2="211"/><line x1="1500" y1="159" x2="1500" y2="211"/></g><circle class="" cx="1330" cy="185" r="15" fill="currentColor"/><g class="cG" stroke="currentColor" stroke-width="10" stroke-linecap="round"><line x1="1245" y1="275" x2="1415" y2="275"/><line x1="1245" y1="249" x2="1245" y2="301"/><line x1="1415" y1="249" x2="1415" y2="301"/></g><circle class="cG" cx="1330" cy="275" r="15" fill="currentColor"/>
+      <g stroke="currentColor" stroke-width="3" opacity=".25"><line x1="515" y1="20" x2="515" y2="500"/><line x1="1045" y1="20" x2="1045" y2="500"/></g>
+    </svg>
+    <figcaption><b>Var(X)</b> es del sistema; <b>Var(x̄) = σ²/n</b> es de mi estimación</figcaption>
+  </figure>
+  <aside class="notes">(1:00) E[X] = μ es el promedio a largo plazo, no lo que vive cada cliente. Var(X) = E[(X−μ)²]. IC: x̄ ± t·s/√n; n bajo la raíz: ×4 réplicas = mitad de ancho. Supone réplicas independientes; con correlación s²/n subestima (Alexopoulos y Kim).</aside>
+  <div class="foot"><span>SIMULACIÓN · AA2</span><span class="page">03</span><i class="bar"></i></div>
+</section>
+<section class="slide" id="metodo">
+  <p class="kicker">Metodología</p>
+  <h1 class="title sm">Primero leímos, luego simulamos 10&nbsp;000 veces</h1>
+  <ol class="flow-steps ink">
+    <li><span class="dot"><svg><use href="#i-book-open"/></svg></span>Leímos 7&nbsp;papers<p class="desc">con DOI, 2002–2025</p></li>
+    <li><span class="dot"><svg><use href="#i-clipboard-list"/></svg></span>Planificamos con ADEMP<p class="desc">Morris et al. [5]</p></li>
+    <li><span class="dot"><svg><use href="#i-repeat"/></svg></span>Simulamos 10&nbsp;000 veces<p class="desc">Python, semillas fijas</p></li>
+  </ol>
+  <aside class="notes">(0:45) 7 papers: 4 tutoriales WSC + 3 artículos de revista. ADEMP: objetivos, mecanismo de datos, estimandos, métodos, medidas de desempeño. Semillas 12345/67890; hasta 10 000 réplicas por escenario.</aside>
+  <div class="foot"><span>SIMULACIÓN · AA2</span><span class="page">04</span><i class="bar"></i></div>
+</section>
+<section class="slide figure-full has-mascot" id="comparacion" data-dense>
+  <p class="kicker">Resultados · Tablas 3 y 4</p>
+  <h1 class="title sm">Misma media, pero <span class="cB">B</span> hace esperar a 1 de cada 4</h1>
+  <figure>
+    <svg viewBox="0 0 1280 440" role="img" aria-label="De 100 clientes, en A ninguno espera más de 14 minutos (0 %); en B, 24 de cada 100 (24,23 %)" fill="none">
+      <defs><symbol id="persona" viewBox="0 0 30 34"><circle cx="15" cy="8" r="7"/><path d="M3 34v-9a12 12 0 0 1 24 0v9z" stroke="none"/></symbol></defs>
+      <g fill="currentColor"><text x="0" y="40" font-size="42" text-anchor="start" class="cA">A: de 8 a 12 min</text></g><g class="cA" fill="currentColor"><use href="#persona" x="0" y="66" width="30" height="34"/><use href="#persona" x="36" y="66" width="30" height="34"/><use href="#persona" x="72" y="66" width="30" height="34"/><use href="#persona" x="108" y="66" width="30" height="34"/><use href="#persona" x="144" y="66" width="30" height="34"/><use href="#persona" x="180" y="66" width="30" height="34"/><use href="#persona" x="216" y="66" width="30" height="34"/><use href="#persona" x="252" y="66" width="30" height="34"/><use href="#persona" x="288" y="66" width="30" height="34"/><use href="#persona" x="324" y="66" width="30" height="34"/><use href="#persona" x="0" y="102" width="30" height="34"/><use href="#persona" x="36" y="102" width="30" height="34"/><use href="#persona" x="72" y="102" width="30" height="34"/><use href="#persona" x="108" y="102" width="30" height="34"/><use href="#persona" x="144" y="102" width="30" height="34"/><use href="#persona" x="180" y="102" width="30" height="34"/><use href="#persona" x="216" y="102" width="30" height="34"/><use href="#persona" x="252" y="102" width="30" height="34"/><use href="#persona" x="288" y="102" width="30" height="34"/><use href="#persona" x="324" y="102" width="30" height="34"/><use href="#persona" x="0" y="138" width="30" height="34"/><use href="#persona" x="36" y="138" width="30" height="34"/><use href="#persona" x="72" y="138" width="30" height="34"/><use href="#persona" x="108" y="138" width="30" height="34"/><use href="#persona" x="144" y="138" width="30" height="34"/><use href="#persona" x="180" y="138" width="30" height="34"/><use href="#persona" x="216" y="138" width="30" height="34"/><use href="#persona" x="252" y="138" width="30" height="34"/><use href="#persona" x="288" y="138" width="30" height="34"/><use href="#persona" x="324" y="138" width="30" height="34"/><use href="#persona" x="0" y="174" width="30" height="34"/><use href="#persona" x="36" y="174" width="30" height="34"/><use href="#persona" x="72" y="174" width="30" height="34"/><use href="#persona" x="108" y="174" width="30" height="34"/><use href="#persona" x="144" y="174" width="30" height="34"/><use href="#persona" x="180" y="174" width="30" height="34"/><use href="#persona" x="216" y="174" width="30" height="34"/><use href="#persona" x="252" y="174" width="30" height="34"/><use href="#persona" x="288" y="174" width="30" height="34"/><use href="#persona" x="324" y="174" width="30" height="34"/><use href="#persona" x="0" y="210" width="30" height="34"/><use href="#persona" x="36" y="210" width="30" height="34"/><use href="#persona" x="72" y="210" width="30" height="34"/><use href="#persona" x="108" y="210" width="30" height="34"/><use href="#persona" x="144" y="210" width="30" height="34"/><use href="#persona" x="180" y="210" width="30" height="34"/><use href="#persona" x="216" y="210" width="30" height="34"/><use href="#persona" x="252" y="210" width="30" height="34"/><use href="#persona" x="288" y="210" width="30" height="34"/><use href="#persona" x="324" y="210" width="30" height="34"/><use href="#persona" x="0" y="246" width="30" height="34"/><use href="#persona" x="36" y="246" width="30" height="34"/><use href="#persona" x="72" y="246" width="30" height="34"/><use href="#persona" x="108" y="246" width="30" height="34"/><use href="#persona" x="144" y="246" width="30" height="34"/><use href="#persona" x="180" y="246" width="30" height="34"/><use href="#persona" x="216" y="246" width="30" height="34"/><use href="#persona" x="252" y="246" width="30" height="34"/><use href="#persona" x="288" y="246" width="30" height="34"/><use href="#persona" x="324" y="246" width="30" height="34"/><use href="#persona" x="0" y="282" width="30" height="34"/><use href="#persona" x="36" y="282" width="30" height="34"/><use href="#persona" x="72" y="282" width="30" height="34"/><use href="#persona" x="108" y="282" width="30" height="34"/><use href="#persona" x="144" y="282" width="30" height="34"/><use href="#persona" x="180" y="282" width="30" height="34"/><use href="#persona" x="216" y="282" width="30" height="34"/><use href="#persona" x="252" y="282" width="30" height="34"/><use href="#persona" x="288" y="282" width="30" height="34"/><use href="#persona" x="324" y="282" width="30" height="34"/><use href="#persona" x="0" y="318" width="30" height="34"/><use href="#persona" x="36" y="318" width="30" height="34"/><use href="#persona" x="72" y="318" width="30" height="34"/><use href="#persona" x="108" y="318" width="30" height="34"/><use href="#persona" x="144" y="318" width="30" height="34"/><use href="#persona" x="180" y="318" width="30" height="34"/><use href="#persona" x="216" y="318" width="30" height="34"/><use href="#persona" x="252" y="318" width="30" height="34"/><use href="#persona" x="288" y="318" width="30" height="34"/><use href="#persona" x="324" y="318" width="30" height="34"/><use href="#persona" x="0" y="354" width="30" height="34"/><use href="#persona" x="36" y="354" width="30" height="34"/><use href="#persona" x="72" y="354" width="30" height="34"/><use href="#persona" x="108" y="354" width="30" height="34"/><use href="#persona" x="144" y="354" width="30" height="34"/><use href="#persona" x="180" y="354" width="30" height="34"/><use href="#persona" x="216" y="354" width="30" height="34"/><use href="#persona" x="252" y="354" width="30" height="34"/><use href="#persona" x="288" y="354" width="30" height="34"/><use href="#persona" x="324" y="354" width="30" height="34"/><use href="#persona" x="0" y="390" width="30" height="34"/><use href="#persona" x="36" y="390" width="30" height="34"/><use href="#persona" x="72" y="390" width="30" height="34"/><use href="#persona" x="108" y="390" width="30" height="34"/><use href="#persona" x="144" y="390" width="30" height="34"/><use href="#persona" x="180" y="390" width="30" height="34"/><use href="#persona" x="216" y="390" width="30" height="34"/><use href="#persona" x="252" y="390" width="30" height="34"/><use href="#persona" x="288" y="390" width="30" height="34"/><use href="#persona" x="324" y="390" width="30" height="34"/></g><g fill="currentColor"><text x="390" y="210" font-size="130" text-anchor="start" class="cA">0</text><text x="392" y="262" font-size="40" text-anchor="start">de 100</text><text x="392" y="322" font-size="34" text-anchor="start">esperan más</text><text x="392" y="362" font-size="34" text-anchor="start">de 14 min</text><text x="392" y="420" font-size="34" text-anchor="start" class="cA">(0 %)</text></g>
+      <g fill="currentColor"><text x="660" y="40" font-size="42" text-anchor="start" class="cB">B: de 2 a 18 min</text></g><g class="cB" fill="currentColor"><use href="#persona" x="660" y="66" width="30" height="34"/><use href="#persona" x="696" y="66" width="30" height="34"/><use href="#persona" x="732" y="66" width="30" height="34"/><use href="#persona" x="768" y="66" width="30" height="34"/><use href="#persona" x="804" y="66" width="30" height="34"/><use href="#persona" x="840" y="66" width="30" height="34"/><use href="#persona" x="876" y="66" width="30" height="34"/><use href="#persona" x="912" y="66" width="30" height="34"/><use href="#persona" x="948" y="66" width="30" height="34"/><use href="#persona" x="984" y="66" width="30" height="34"/><use href="#persona" x="660" y="102" width="30" height="34"/><use href="#persona" x="696" y="102" width="30" height="34"/><use href="#persona" x="732" y="102" width="30" height="34"/><use href="#persona" x="768" y="102" width="30" height="34"/><use href="#persona" x="804" y="102" width="30" height="34"/><use href="#persona" x="840" y="102" width="30" height="34"/><use href="#persona" x="876" y="102" width="30" height="34"/><use href="#persona" x="912" y="102" width="30" height="34"/><use href="#persona" x="948" y="102" width="30" height="34"/><use href="#persona" x="984" y="102" width="30" height="34"/><use href="#persona" x="660" y="138" width="30" height="34"/><use href="#persona" x="696" y="138" width="30" height="34"/><use href="#persona" x="732" y="138" width="30" height="34"/><use href="#persona" x="768" y="138" width="30" height="34"/><use href="#persona" x="804" y="138" width="30" height="34" opacity=".2"/><use href="#persona" x="840" y="138" width="30" height="34" opacity=".2"/><use href="#persona" x="876" y="138" width="30" height="34" opacity=".2"/><use href="#persona" x="912" y="138" width="30" height="34" opacity=".2"/><use href="#persona" x="948" y="138" width="30" height="34" opacity=".2"/><use href="#persona" x="984" y="138" width="30" height="34" opacity=".2"/><use href="#persona" x="660" y="174" width="30" height="34" opacity=".2"/><use href="#persona" x="696" y="174" width="30" height="34" opacity=".2"/><use href="#persona" x="732" y="174" width="30" height="34" opacity=".2"/><use href="#persona" x="768" y="174" width="30" height="34" opacity=".2"/><use href="#persona" x="804" y="174" width="30" height="34" opacity=".2"/><use href="#persona" x="840" y="174" width="30" height="34" opacity=".2"/><use href="#persona" x="876" y="174" width="30" height="34" opacity=".2"/><use href="#persona" x="912" y="174" width="30" height="34" opacity=".2"/><use href="#persona" x="948" y="174" width="30" height="34" opacity=".2"/><use href="#persona" x="984" y="174" width="30" height="34" opacity=".2"/><use href="#persona" x="660" y="210" width="30" height="34" opacity=".2"/><use href="#persona" x="696" y="210" width="30" height="34" opacity=".2"/><use href="#persona" x="732" y="210" width="30" height="34" opacity=".2"/><use href="#persona" x="768" y="210" width="30" height="34" opacity=".2"/><use href="#persona" x="804" y="210" width="30" height="34" opacity=".2"/><use href="#persona" x="840" y="210" width="30" height="34" opacity=".2"/><use href="#persona" x="876" y="210" width="30" height="34" opacity=".2"/><use href="#persona" x="912" y="210" width="30" height="34" opacity=".2"/><use href="#persona" x="948" y="210" width="30" height="34" opacity=".2"/><use href="#persona" x="984" y="210" width="30" height="34" opacity=".2"/><use href="#persona" x="660" y="246" width="30" height="34" opacity=".2"/><use href="#persona" x="696" y="246" width="30" height="34" opacity=".2"/><use href="#persona" x="732" y="246" width="30" height="34" opacity=".2"/><use href="#persona" x="768" y="246" width="30" height="34" opacity=".2"/><use href="#persona" x="804" y="246" width="30" height="34" opacity=".2"/><use href="#persona" x="840" y="246" width="30" height="34" opacity=".2"/><use href="#persona" x="876" y="246" width="30" height="34" opacity=".2"/><use href="#persona" x="912" y="246" width="30" height="34" opacity=".2"/><use href="#persona" x="948" y="246" width="30" height="34" opacity=".2"/><use href="#persona" x="984" y="246" width="30" height="34" opacity=".2"/><use href="#persona" x="660" y="282" width="30" height="34" opacity=".2"/><use href="#persona" x="696" y="282" width="30" height="34" opacity=".2"/><use href="#persona" x="732" y="282" width="30" height="34" opacity=".2"/><use href="#persona" x="768" y="282" width="30" height="34" opacity=".2"/><use href="#persona" x="804" y="282" width="30" height="34" opacity=".2"/><use href="#persona" x="840" y="282" width="30" height="34" opacity=".2"/><use href="#persona" x="876" y="282" width="30" height="34" opacity=".2"/><use href="#persona" x="912" y="282" width="30" height="34" opacity=".2"/><use href="#persona" x="948" y="282" width="30" height="34" opacity=".2"/><use href="#persona" x="984" y="282" width="30" height="34" opacity=".2"/><use href="#persona" x="660" y="318" width="30" height="34" opacity=".2"/><use href="#persona" x="696" y="318" width="30" height="34" opacity=".2"/><use href="#persona" x="732" y="318" width="30" height="34" opacity=".2"/><use href="#persona" x="768" y="318" width="30" height="34" opacity=".2"/><use href="#persona" x="804" y="318" width="30" height="34" opacity=".2"/><use href="#persona" x="840" y="318" width="30" height="34" opacity=".2"/><use href="#persona" x="876" y="318" width="30" height="34" opacity=".2"/><use href="#persona" x="912" y="318" width="30" height="34" opacity=".2"/><use href="#persona" x="948" y="318" width="30" height="34" opacity=".2"/><use href="#persona" x="984" y="318" width="30" height="34" opacity=".2"/><use href="#persona" x="660" y="354" width="30" height="34" opacity=".2"/><use href="#persona" x="696" y="354" width="30" height="34" opacity=".2"/><use href="#persona" x="732" y="354" width="30" height="34" opacity=".2"/><use href="#persona" x="768" y="354" width="30" height="34" opacity=".2"/><use href="#persona" x="804" y="354" width="30" height="34" opacity=".2"/><use href="#persona" x="840" y="354" width="30" height="34" opacity=".2"/><use href="#persona" x="876" y="354" width="30" height="34" opacity=".2"/><use href="#persona" x="912" y="354" width="30" height="34" opacity=".2"/><use href="#persona" x="948" y="354" width="30" height="34" opacity=".2"/><use href="#persona" x="984" y="354" width="30" height="34" opacity=".2"/><use href="#persona" x="660" y="390" width="30" height="34" opacity=".2"/><use href="#persona" x="696" y="390" width="30" height="34" opacity=".2"/><use href="#persona" x="732" y="390" width="30" height="34" opacity=".2"/><use href="#persona" x="768" y="390" width="30" height="34" opacity=".2"/><use href="#persona" x="804" y="390" width="30" height="34" opacity=".2"/><use href="#persona" x="840" y="390" width="30" height="34" opacity=".2"/><use href="#persona" x="876" y="390" width="30" height="34" opacity=".2"/><use href="#persona" x="912" y="390" width="30" height="34" opacity=".2"/><use href="#persona" x="948" y="390" width="30" height="34" opacity=".2"/><use href="#persona" x="984" y="390" width="30" height="34" opacity=".2"/></g><g fill="currentColor"><text x="1050" y="210" font-size="130" text-anchor="start" class="cB">24</text><text x="1052" y="262" font-size="40" text-anchor="start">de 100</text><text x="1052" y="322" font-size="34" text-anchor="start">esperan más</text><text x="1052" y="362" font-size="34" text-anchor="start">de 14 min</text><text x="1052" y="420" font-size="34" text-anchor="start" class="cB">(24,23 %)</text></g>
+    </svg>
+    <figcaption>Media <b class="cA">9,99</b> vs <b class="cB">9,95</b> min · Var <b class="cA">1,33</b> vs <b class="cB">21,07</b> min² (B ≈ 16× A)</figcaption>
+  </figure>
+  <svg class="mascot in" viewBox="0 0 200 200" role="img" aria-label="Pingo advierte"><use href="#m-pingo-warn"/></svg>
+  <p class="mascot-say">¡1 de cada 4!</p>
+  <aside class="notes">(1:00) A ~ U(8,12), B ~ U(2,18), E[X] = 10 en ambas; 10 000 réplicas. Límite 14 min: A 0 %, B 24,23 % (IC 95 %: 23,4 a 25,1 %). Var de B casi 16 veces la de A, como predice la teoría.</aside>
+  <div class="foot"><span>SIMULACIÓN · AA2</span><span class="page">05</span><i class="bar"></i></div>
+</section>
+<section class="slide center figure-full" id="convergencia">
+  <p class="kicker">Resultados · Fig. 2 del ensayo</p>
+  <h1 class="title sm">Más dispersión = más réplicas</h1>
+  <figure>
+    <svg viewBox="0 0 1540 520" role="img" aria-label="Izquierda: Fig. 2 del ensayo, media acumulada de A y B con banda de confianza. Derecha: con 10 000 réplicas el intervalo de A mide 0,045 min y el de B 0,180 min, unas cuatro veces más ancho" fill="none">
+      <g fill="currentColor"><text x="0" y="36" font-size="36" text-anchor="start">Media acumulada (Fig. 2)</text></g>
+      <image href="assets/figures/fig2-convergencia.png" x="0" y="56" width="700" height="467"/>
+      <g class="cB" fill="currentColor"><text x="330" y="150" font-size="36" text-anchor="start">B oscila más</text></g>
+      <g fill="currentColor"><text x="800" y="36" font-size="36" text-anchor="start">Intervalo con 10 000 réplicas</text></g>
+      <g stroke="currentColor" stroke-width="4" stroke-dasharray="12 10" opacity=".6"><line x1="1200" y1="80" x2="1200" y2="370"/></g>
+      <g fill="currentColor"><text x="800" y="172" font-size="52" text-anchor="start" class="cA">A</text><text x="800" y="302" font-size="52" text-anchor="start" class="cB">B</text></g>
+      <g class="cA" stroke="currentColor" stroke-width="14" stroke-linecap="round"><line x1="1126" y1="155" x2="1218" y2="155"/><line x1="1126" y1="125" x2="1126" y2="185" stroke-width="8"/><line x1="1218" y1="125" x2="1218" y2="185" stroke-width="8"/></g><g class="cB" stroke="currentColor" stroke-width="14" stroke-linecap="round"><line x1="920" y1="285" x2="1280" y2="285"/><line x1="920" y1="255" x2="920" y2="315" stroke-width="8"/><line x1="1280" y1="255" x2="1280" y2="315" stroke-width="8"/></g>
+      <g fill="currentColor"><text x="1244" y="168" font-size="40" text-anchor="start" class="cA">0,045 min</text><text x="1306" y="298" font-size="40" text-anchor="start" class="cB">0,180 min</text></g>
+      <g stroke="currentColor" stroke-width="4"><line x1="800" y1="370" x2="1400" y2="370"/><line x1="800" y1="370" x2="800" y2="392"/><line x1="1000" y1="370" x2="1000" y2="392"/><line x1="1200" y1="370" x2="1200" y2="392"/><line x1="1400" y1="370" x2="1400" y2="392"/></g>
+      <g fill="currentColor"><text x="800" y="432" font-size="32" text-anchor="middle">9,8</text><text x="1000" y="432" font-size="32" text-anchor="middle">9,9</text><text x="1200" y="432" font-size="32" text-anchor="middle">10</text><text x="1400" y="432" font-size="32" text-anchor="middle">10,1</text></g>
+      <g class="cB" fill="currentColor"><text x="800" y="505" font-size="46" text-anchor="start">B: ≈ 4× más ancho</text></g>
+    </svg>
+    <figcaption>Para la misma precisión, B necesita más réplicas que A</figcaption>
+  </figure>
+  <aside class="notes">(0:45) Las dos medias convergen a 10 (ley de los grandes números), pero B oscila más. IC 95 % con n = 10 000: A 0,045 min, B 0,180 min (≈ 4×).</aside>
+  <div class="foot"><span>SIMULACIÓN · AA2</span><span class="page">06</span><i class="bar"></i></div>
+</section>
+<section class="slide figure-full" id="crn">
+  <p class="kicker">Reducción de varianza · Currie y Cheng [3]</p>
+  <h1 class="title sm">Mismos números aleatorios para los dos → comparación más precisa</h1>
+  <figure>
+    <svg viewBox="0 0 1540 450" role="img" aria-label="Izquierda: dados distintos para A y B, Var(D) = 22,21. Derecha: los mismos dados para A y B, Var(D) = 12,01, una reducción del 45,9 % sin más réplicas" fill="none">
+      <g fill="currentColor"><text x="0" y="44" font-size="44" text-anchor="start">Dados distintos</text><g opacity=".75"><text x="0" y="88" font-size="32" text-anchor="start">una corriente para cada uno</text></g></g><rect x="40" y="115" width="92" height="92" fill="#FFFFFF" stroke="currentColor"/><g fill="currentColor"><circle cx="66" cy="141" r="8"/><circle cx="106" cy="141" r="8"/><circle cx="86" cy="161" r="8"/><circle cx="66" cy="181" r="8"/><circle cx="106" cy="181" r="8"/></g><rect x="40" y="225" width="92" height="92" fill="#FFFFFF" stroke="currentColor"/><g fill="currentColor"><circle cx="66" cy="251" r="8"/><circle cx="106" cy="291" r="8"/></g><g stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".7"><line x1="150" y1="161" x2="300" y2="161"/><line x1="150" y1="271" x2="300" y2="271"/></g><g fill="currentColor"><text x="340" y="183" font-size="60" text-anchor="middle" class="cA">A</text><text x="340" y="293" font-size="60" text-anchor="middle" class="cB">B</text></g><g fill="currentColor"><text x="0" y="380" font-size="40" text-anchor="start">Var(D) = 22,21</text></g><g stroke="currentColor" stroke-width="40" opacity=".45"><line x1="0" y1="420" x2="555" y2="420"/></g>
+      <g stroke="currentColor" stroke-width="3" opacity=".25"><line x1="720" y1="10" x2="720" y2="440"/></g>
+      <g fill="currentColor"><text x="800" y="44" font-size="44" text-anchor="start" class="cG">Mismos dados</text><g opacity=".75"><text x="800" y="88" font-size="32" text-anchor="start">una corriente para los dos</text></g></g><rect x="820" y="170" width="92" height="92" fill="#FFFFFF" stroke="currentColor"/><g fill="currentColor"><circle cx="846" cy="196" r="8"/><circle cx="866" cy="216" r="8"/><circle cx="886" cy="236" r="8"/></g><g stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".7"><line x1="930" y1="205" x2="1070" y2="161"/><line x1="930" y1="227" x2="1070" y2="271"/></g><g fill="currentColor"><text x="1110" y="183" font-size="60" text-anchor="middle" class="cA">A</text><text x="1110" y="293" font-size="60" text-anchor="middle" class="cB">B</text></g><g class="cG" fill="currentColor"><text x="800" y="380" font-size="40" text-anchor="start">Var(D) = 12,01</text></g><g class="cG" stroke="currentColor" stroke-width="40"><line x1="800" y1="420" x2="1100" y2="420"/></g><g class="cG" fill="currentColor"><text x="1360" y="240" font-size="96" text-anchor="middle">−45,9 %</text><text x="1360" y="292" font-size="36" text-anchor="middle">sin más réplicas</text></g>
+    </svg>
+    <figcaption>D = A − B · mismas 10&nbsp;000 réplicas en los dos casos</figcaption>
+  </figure>
+  <aside class="notes">(0:45) Números aleatorios comunes (CRN): la misma corriente U alimenta A y B. Var(D): 22,21 → 12,01 (−45,9 %). La covarianza positiva se descuenta de Var(A − B).</aside>
+  <div class="foot"><span>SIMULACIÓN · AA2</span><span class="page">07</span><i class="bar"></i></div>
+</section>
+<section class="slide has-mascot" id="cierre">
+  <p class="kicker">Conclusiones</p>
+  <h1 class="title sm">La media resume, la varianza decide</h1>
+  <ol class="recap ink">
+    <li><span class="dot">1</span>La esperanza marca el centro</li>
+    <li><span class="dot">2</span>La varianza mide riesgo y precisión</li>
+    <li><span class="dot">3</span>Mismos números aleatorios: comparar mejor, mismo costo</li>
+  </ol>
+  <svg class="mascot in" viewBox="0 0 200 200" role="img" aria-label="Pingo celebra"><use href="#m-pingo-cheer"/></svg>
+  <p class="mascot-say">¡Muchas gracias!</p>
+  <aside class="notes">(0:30) Limitación: modelo de servicio simple, réplicas independientes; con autocorrelación harían falta medias por lotes.</aside>
+  <div class="foot"><span>SIMULACIÓN · AA2</span><span class="page">08</span><i class="bar"></i></div>
+</section>
+  <div id="notes"></div>
+</div>
+<script>
+"use strict";
+const PRINT = new URLSearchParams(location.search).has("print");
+const slides = [...document.querySelectorAll(".slide")];
+let current = 0;
+function show(i) {
+  current = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((slide, index) => slide.classList.toggle("active", index === current));
+  const notes = slides[current].querySelector(".notes");
+  document.getElementById("notes").textContent = notes ? notes.textContent : "";
+  history.replaceState(null, "", "#" + (current + 1));
+}
+function resize() {
+  const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+  document.getElementById("stage").style.transform = "translate(-50%, -50%) scale(" + scale + ")";
+}
+document.addEventListener("keydown", (event) => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(event.key)) { event.preventDefault(); show(current + 1); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(event.key)) { event.preventDefault(); show(current - 1); }
+  else if (event.key === "Home") show(0);
+  else if (event.key === "End") show(slides.length - 1);
+  else if (event.key === "f" || event.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if (event.key === "n" || event.key === "N") document.body.classList.toggle("show-notes");
+});
+if (PRINT) document.body.classList.add("print");
+else { addEventListener("resize", resize); resize(); show(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1)); }
+</script>
+<script src="assets/fit/fit.js"></script>
+<script src="assets/anim/anim.js"></script>
+</body>
+</html>
