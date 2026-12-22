@@ -8,7 +8,7 @@
 
 Este repositorio es el **e-portafolio** de la asignatura: reúne las prácticas (APE), las actividades autónomas (AA),
 las exposiciones y el proyecto, organizados por unidad. Todas las APE están completas, con su informe en PDF y código
-que se ejecuta y se prueba siguiendo la sección [Cómo ejecutar una APE](#cómo-ejecutar-una-ape).
+que se ejecuta siguiendo la sección [Cómo ejecutar una APE](#cómo-ejecutar-una-ape).
 
 ## Estructura del repositorio
 
@@ -92,9 +92,10 @@ Cada práctica está en `unidad-<n>/ape-<m>-<tema>/` y contiene:
 | Elemento | Descripción |
 | --- | --- |
 | `README.md` | Proceso seguido con IA para llegar al código: iteraciones, correcciones y resultados. |
-| `documento/` | Informe entregado (PDF) y su archivo editable. |
+| `documento/` | Informe entregado en PDF (las APE 3 y 4 incluyen también el editable en Word). |
 | `referencias.bib` | Bibliografía del informe en formato BibTeX. |
-| `codigo/` | Implementación en Python organizada en MVC, con su `requirements.txt` y pruebas. |
+| `codigo/` | Implementación en Python organizada en MVC, con su `requirements.txt` y pruebas en `tests/` (la APE 10 no tiene pruebas). |
+| `guia/` | Guía de la práctica (APE 4 a 10). |
 
 El código de cada APE sigue la arquitectura MVC, con una carpeta por capa:
 
@@ -104,6 +105,9 @@ El código de cada APE sigue la arquitectura MVC, con una carpeta por capa:
 | `view/` | Presentación: tablas en consola y figuras. |
 | `controller/` | Coordina el modelo y las vistas. |
 | `__main__.py` | Punto de entrada delgado que llama al controlador. |
+
+La APE 10 usa las mismas capas con nombres en español (`modelo/`, `vista/` y `controlador/`) y su punto de entrada es
+`python/main.py`.
 
 ## Cómo ejecutar una APE
 
@@ -120,7 +124,7 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python -m simulacion_ape         # ejecuta la simulación (APE 10: python python/main.py)
-pytest                           # ejecuta las pruebas
+pytest                           # ejecuta las pruebas (APE 1 a 9)
 ```
 
 Para correr solo la versión Java de la APE 8 o la 9 (ejemplo con la 8):

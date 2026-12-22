@@ -8,7 +8,7 @@
 | **Actividad** | AA 1 — Ensayo investigativo, tema 18 |
 | **Modalidad** | Individual |
 | **Autor** | Alejandro Padilla |
-| **Informe** | [documento/](documento/) (versión vigente: v002) |
+| **Informe** | [documento/](documento/) (versión vigente: v003) |
 | **Bibliografía** | [referencias.bib](referencias.bib) |
 | **Guía** | [guia/guia-aa.txt](guia/guia-aa.txt) |
 
@@ -42,6 +42,7 @@ La IA ejecutó; la elección del ejemplo, la extensión y el contenido final los
 | --- | --- |
 | v001 | Primera entrega. |
 | v002 | Correcciones del paso 7; mismo contenido y mismas 4 páginas. |
+| v003 | Se agrega la declaración de uso de inteligencia artificial; mismas 4 páginas. |
 
 ## 4. Código
 
